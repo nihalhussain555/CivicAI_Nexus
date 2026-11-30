@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { Loader2, Sparkles, ArrowLeft, Send, AlertCircle, Check, Users } from "lucide-react";
 import { previewAnalysis, submitGrievance, getNearbyReports } from "../../services/grievanceService";
 import { uploadImage } from "../../services/uploadService";
@@ -11,6 +11,8 @@ import { useDiagnostics, useErrorToast } from "../../hooks/useDiagnostics";
 import AIAnalysisPanel from "../../components/ai/AIAnalysisPanel";
 import AIProcessingAnimation from "../../components/ai/AIProcessingAnimation";
 import DiagnosticCard from "../../components/common/DiagnosticCard";
+import SuccessCard from "../../components/common/SuccessCard";
+import { grievanceSubmitted, isConfirmed } from "../../utils/successGuide";
 import ImageUploader from "../../components/grievances/ImageUploader";
 import LocationPicker from "../../components/grievances/LocationPicker";
 import VoiceCapture from "../../components/voice/VoiceCapture";
@@ -67,7 +69,6 @@ const ReportIssue = () => {
   const [submitError, setSubmitError] = useState(null);
 
   const toast = useToast();
-  const navigate = useNavigate();
   const { capture, diagnose } = useDiagnostics();
   const fail = useErrorToast();
 
@@ -279,6 +280,20 @@ const ReportIssue = () => {
     }
   };
 
+  const startNewReport = () => {
+    setStep(0);
+    setManualTitle("");
+    setDescription("");
+    setAnalysis(null);
+    setSubmitted(null);
+    setAttachments([]);
+    setVoiceTranscript("");
+    setVoiceAudioUrl(null);
+    setLocation(null);
+    setDistrictWasGuessed(false);
+    setSubmitError(null);
+  };
+
   const handleSubmit = async () => {
     if (!isLocationComplete) {
       toast.error("Please share your location and confirm the district before submitting.");
@@ -307,9 +322,28 @@ const ReportIssue = () => {
         },
       };
       const res = await submitGrievance(payload);
+      // The confirmation is built from what the server actually filed. A 200
+      // that did not say "success" leaves the citizen on the review step with
+      // their draft intact, rather than being thanked for a report nobody stored.
+      if (!isConfirmed(res) || !res.data) {
+        setSubmitError({
+          category: "internal",
+          categoryLabel: "Platform",
+          severity: "blocking",
+          feature: "grievance_submit",
+          featureLabel: "Submitting your report",
+          what: "We could not confirm your report was received.",
+          reason: "The server accepted the request but did not return a filed complaint.",
+          solution: "Try submitting once more. If it happens again, report the problem and keep this text.",
+          retryable: true,
+          technical: { message: res?.message || "no success flag" },
+        });
+        return;
+      }
       setSubmitted(res.data);
       setStep(2);
-      toast.success("Grievance submitted successfully");
+      // No toast here: step 2 renders the same confirmation as a full card, and
+      // announcing one completion twice only trains people to ignore both.
     } catch (error) {
       // A failed submission is the one error on this page that must not live
       // only in a toast: the citizen needs it on screen while they decide
@@ -437,7 +471,12 @@ const ReportIssue = () => {
 
           <div className="form-group">
             <label className="form-label">Photos (optional)</label>
-            <ImageUploader attachments={attachments} onChange={setAttachments} />
+            <ImageUploader
+              attachments={attachments}
+              onChange={setAttachments}
+              onReview={() => setStep(1)}
+              onSubmit={handleSubmit}
+            />
           </div>
 
           <button className="btn btn-primary btn-block" onClick={runAnalysis} disabled={analyzing || !isLocationComplete}>
@@ -525,36 +564,16 @@ const ReportIssue = () => {
       )}
 
       {step === 2 && submitted && (
-        <div className="card" style={{ textAlign: "center", padding: 40 }}>
-          <div style={{
-            width: 56, height: 56, borderRadius: "50%", background: "var(--success-soft)",
-            color: "var(--success)", display: "flex", alignItems: "center", justifyContent: "center",
-            margin: "0 auto 18px",
-          }}>
-            <Sparkles size={26} />
-          </div>
-          <h2 style={{ fontSize: 18, marginBottom: 8 }}>Grievance submitted</h2>
-          <p style={{ color: "var(--text-muted)", fontSize: 13.5, marginBottom: 6 }}>
-            Reference ID: <strong className="record-id">{submitted.grievance_id}</strong>
-          </p>
-          <p style={{ color: "var(--text-muted)", fontSize: 13.5, marginBottom: 24 }}>
-            Routed to <strong>{submitted.department}</strong> ({submitted.district}). You'll be notified as it progresses.
-          </p>
-          <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-            <button className="btn btn-secondary" onClick={() => navigate(`/citizen/grievances/${submitted.grievance_id}`)}>
-              View grievance
-            </button>
-            <button className="btn btn-primary" onClick={() => {
-              setStep(0); setManualTitle(""); setDescription(""); setAnalysis(null);
-              setSubmitted(null); setAttachments([]); setVoiceTranscript(""); setVoiceAudioUrl(null);
-              setLocation(null);
-              setDistrictWasGuessed(false);
-              setSubmitError(null);
-            }}>
-              Report another issue
+        <SuccessCard
+          variant="full"
+          guide={grievanceSubmitted(submitted, { role: "citizen" })}
+        >
+          <div className="success-extra">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={startNewReport}>
+              <ArrowLeft size={14} /> Report another issue
             </button>
           </div>
-        </div>
+        </SuccessCard>
       )}
     </div>
   );

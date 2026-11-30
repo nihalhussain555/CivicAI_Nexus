@@ -3,6 +3,8 @@ import { ImagePlus, X, Loader2, Upload, Camera } from "lucide-react";
 import { uploadImage } from "../../services/uploadService";
 import { uploadsBaseUrl } from "../../services/api";
 import { useErrorToast } from "../../hooks/useDiagnostics";
+import { useToast } from "../../context/ToastContext";
+import { imageUploaded, isConfirmed } from "../../utils/successGuide";
 
 // Mirrored from the accept attribute and the hint below: a file the citizen
 // cannot attach is caught here rather than after a round trip to the server.
@@ -36,7 +38,7 @@ const wasAborted = (error) =>
   error?.name === "CanceledError" ||
   error?.name === "AbortError";
 
-const ImageUploader = ({ attachments, onChange }) => {
+const ImageUploader = ({ attachments, onChange, onReview, onSubmit }) => {
   const inputRef = useRef();
   const cameraInputRef = useRef();
   const menuRef = useRef();
@@ -46,6 +48,7 @@ const ImageUploader = ({ attachments, onChange }) => {
   const [notices, setNotices] = useState([]);
   const noticeId = useRef(0);
 
+  const toast = useToast();
   const fail = useErrorToast();
 
   const note = (text, retryFiles) =>
@@ -91,7 +94,15 @@ const ImageUploader = ({ attachments, onChange }) => {
     for (const file of accepted) {
       try {
         const res = await uploadImage(file);
+        // Only a stored file is a success: a 200 whose body carries no URL means
+        // nothing was actually attached, and saying otherwise would send the
+        // citizen into their report with a photo that is not there.
+        if (!isConfirmed(res) || !res.data?.url) {
+          note(`"${file.name}" did not come back from the server, so it is not attached. The photo is still on this device.`, [file]);
+          continue;
+        }
         attached.push(res.data);
+        toast.confirm(imageUploaded(res.data, { onReview, onSubmit }));
         // One upload at a time, appended as it lands: a file that is rejected
         // or fails must never take the ones already accepted with it.
         onChange(attached.slice());

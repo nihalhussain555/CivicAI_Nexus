@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   ChevronDown,
   Info,
@@ -14,7 +15,16 @@ const ToastContext = createContext(null);
 const TOAST_DURATION_MS = 5000;
 // An error worth reading gets longer than a "Saved" confirmation.
 const ERROR_DURATION_MS = 9000;
+// A confirmation the citizen is expected to act on needs to outlast a glance.
+const CONFIRM_DURATION_MS = 12000;
 let idCounter = 0;
+
+const durationFor = (toastInput) => {
+  if (toastInput.type === "error") return ERROR_DURATION_MS;
+  // Only a confirmation that carries facts to read earns the extra seconds.
+  if (toastInput.type === "success" && toastInput.guide) return CONFIRM_DURATION_MS;
+  return TOAST_DURATION_MS;
+};
 
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
@@ -43,13 +53,29 @@ export const ToastProvider = ({ children }) => {
   const push = useCallback((toastInput) => {
     const id = ++idCounter;
     setToasts((prev) => [...prev.slice(-4), { id, ...toastInput }]);
-    schedule(id, toastInput.duration || (toastInput.type === "error" ? ERROR_DURATION_MS : TOAST_DURATION_MS));
+    schedule(id, toastInput.duration || durationFor(toastInput));
     return id;
   }, [schedule]);
 
   const toast = {
     success: (msg) => push({ type: "success", message: msg }),
     info: (msg) => push({ type: "info", message: msg }),
+    /*
+     * The confirmation half of the same contract as `error`. Pass a guide object
+     * built by utils/successGuide and the toast renders the reference id and the
+     * first two facts beside the headline, with one next-step button.
+     *
+     * `onAction` is a callback rather than a route because this provider sits
+     * outside the router: whoever still has a navigate() hands it over here.
+     */
+    confirm: (guide, options = {}) =>
+      push({
+        type: "success",
+        message: guide?.headline || "Done.",
+        guide,
+        onAction: options.onAction,
+        duration: options.duration,
+      }),
     /*
      * Still accepts a bare string, because every existing call site passes one.
      * Pass { diagnosis } to get the reason/solution breakdown, an inline
@@ -90,7 +116,7 @@ export const ToastProvider = ({ children }) => {
                 if (timer) clearTimeout(timer);
                 timers.current.delete(t.id);
               } else {
-                schedule(t.id, ERROR_DURATION_MS);
+                schedule(t.id, t.duration || durationFor(t));
               }
             }}
           />
@@ -104,9 +130,21 @@ const ToastItem = ({ toast, Icon, onDismiss, onToggle }) => {
   const [expanded, setExpanded] = useState(false);
   const hasDiagnosis = Boolean(toast.diagnosis);
   const detail = toast.diagnosis;
+  const guide = toast.guide;
+  // A confirmation earns the expander only when it actually has facts to show.
+  const hasGuide = Boolean(guide && (guide.reference || guide.details?.length));
+  const expandable = hasDiagnosis || hasGuide;
+  // A callback action runs itself; a route action needs the caller's onAction,
+  // since this provider renders outside the router.
+  const nextStep = (() => {
+    const withCallback = guide?.actions?.find((action) => typeof action.onClick === "function");
+    if (withCallback) return withCallback;
+    const withRoute = guide?.actions?.find((action) => action.to && typeof toast.onAction === "function");
+    return withRoute || null;
+  })();
 
   return (
-    <div className={`toast toast-${toast.type}${hasDiagnosis ? " toast-rich" : ""}`}>
+    <div className={`toast toast-${toast.type}${expandable ? " toast-rich" : ""}`}>
       <div className="toast-icon-wrap">
         <Icon size={16} />
       </div>
@@ -128,9 +166,31 @@ const ToastItem = ({ toast, Icon, onDismiss, onToggle }) => {
             </p>
           </div>
         )}
+        {expanded && hasGuide && (
+          <div className="toast-detail toast-detail-confirm">
+            {guide.reference && (
+              <p>
+                <span className="toast-detail-key">{guide.reference.label}</span>
+                <code>{guide.reference.value}</code>
+              </p>
+            )}
+            {guide.details.slice(0, 2).map((item) => (
+              <p key={item.label}>
+                <span className="toast-detail-key">{item.label}</span>
+                {item.value}
+              </p>
+            ))}
+            {guide.next?.[0]?.title && (
+              <p>
+                <span className="toast-detail-key">Next</span>
+                {guide.next[0].title}
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
-      {hasDiagnosis && (
+      {expandable && (
         <button
           className="toast-close"
           onClick={() => {
@@ -156,6 +216,19 @@ const ToastItem = ({ toast, Icon, onDismiss, onToggle }) => {
         </button>
       )}
 
+      {nextStep && (
+        <button
+          className="toast-retry toast-next"
+          onClick={() => {
+            if (typeof nextStep.onClick === "function") nextStep.onClick();
+            else toast.onAction(nextStep);
+            onDismiss();
+          }}
+        >
+          {nextStep.label} <ArrowRight size={12} />
+        </button>
+      )}
+
       <button className="toast-close" onClick={onDismiss} aria-label="Dismiss notification">
         <X size={13} />
       </button>
@@ -163,7 +236,7 @@ const ToastItem = ({ toast, Icon, onDismiss, onToggle }) => {
       {!expanded && (
         <div
           className="toast-progress"
-          style={{ animationDuration: `${toast.duration || (toast.type === "error" ? ERROR_DURATION_MS : TOAST_DURATION_MS)}ms` }}
+          style={{ animationDuration: `${toast.duration || durationFor(toast)}ms` }}
         />
       )}
     </div>
@@ -177,6 +250,7 @@ export const useToast = () => {
     // "toast.error is not a function" on the very path that shows an error.
     return {
       success: () => {},
+      confirm: () => {},
       error: () => {},
       info: () => {},
       diagnosis: () => {},

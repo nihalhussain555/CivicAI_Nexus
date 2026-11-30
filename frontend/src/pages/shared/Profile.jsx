@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Camera,
   Pencil,
@@ -19,13 +20,21 @@ import { useToast } from "../../context/ToastContext";
 import { formatDate } from "../../utils/helpers";
 import { useErrorToast } from "../../hooks/useDiagnostics";
 import { useAuth } from "../../hooks/useAuth";
+import { isConfirmed, profilePhotoUpdated, profileUpdated } from "../../utils/successGuide";
 import Avatar from "../../components/common/Avatar";
 import BadgesAndCertificates from "../../components/common/BadgesAndCertificates";
 
 const Profile = () => {
   const toast = useToast();
   const fail = useErrorToast();
+  const navigate = useNavigate();
   const { user, updateUser } = useAuth();
+  const role = user?.role || "citizen";
+
+  // A confirmation is only ever shown from the record the server sent back, so
+  // every save below checks the same flag before thanking anyone.
+  const confirm = (guide) =>
+    toast.confirm(guide, { onAction: (action) => action.to && navigate(action.to) });
 
   const fileInputRef = useRef(null);
 
@@ -163,16 +172,26 @@ const Profile = () => {
         date_of_birth: personalForm.date_of_birth,
       });
 
-      if (res?.data) {
-        setProfile(res.data);
-
-        if (typeof updateUser === "function") {
-          updateUser(res.data);
-        }
+      if (!isConfirmed(res) || !res.data) {
+        toast.error("We could not confirm the change reached your account. Nothing was saved.");
+        return;
       }
 
+      setProfile(res.data);
+      if (typeof updateUser === "function") updateUser(res.data);
+
       setEditingPersonal(false);
-      toast.success("Personal information updated successfully.");
+      confirm(
+        profileUpdated(
+          res.data,
+          {
+            "Full name": fullName,
+            "Phone": personalForm.phone,
+            "Date of birth": personalForm.date_of_birth,
+          },
+          { role }
+        )
+      );
     } catch (error) {
       fail(error, { feature: "profile" });
     } finally {
@@ -209,16 +228,26 @@ const Profile = () => {
     try {
       const res = await updateProfile(addressForm);
 
-      if (res?.data) {
-        setProfile(res.data);
-
-        if (typeof updateUser === "function") {
-          updateUser(res.data);
-        }
+      if (!isConfirmed(res) || !res.data) {
+        toast.error("We could not confirm the new address reached your account. Nothing was saved.");
+        return;
       }
 
+      setProfile(res.data);
+      if (typeof updateUser === "function") updateUser(res.data);
+
       setEditingAddress(false);
-      toast.success("Address updated successfully.");
+      confirm(
+        profileUpdated(
+          res.data,
+          {
+            "City": addressForm.city,
+            "Country": addressForm.country,
+            "Postal code": addressForm.postal_code,
+          },
+          { role }
+        )
+      );
     } catch (error) {
       fail(error, { feature: "profile" });
     } finally {
@@ -275,15 +304,15 @@ const Profile = () => {
         profile_image: imageUrl,
       });
 
-      if (response?.data) {
-        setProfile(response.data);
-
-        if (typeof updateUser === "function") {
-          updateUser(response.data);
-        }
+      if (!isConfirmed(response) || !response.data) {
+        toast.error("The photo uploaded, but your account was not updated. Try again.");
+        return;
       }
 
-      toast.success("Profile photo updated successfully.");
+      setProfile(response.data);
+      if (typeof updateUser === "function") updateUser(response.data);
+
+      confirm(profilePhotoUpdated(response.data, { role }));
     } catch (error) {
       fail(error, { feature: "profile" });
     } finally {

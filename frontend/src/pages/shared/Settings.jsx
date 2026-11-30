@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Loader2,
   KeyRound,
@@ -32,6 +33,8 @@ import { useToast } from "../../context/ToastContext";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../hooks/useAuth";
 import { getErrorMessage } from "../../utils/helpers";
+import { useErrorToast } from "../../hooks/useDiagnostics";
+import { isConfirmed, passwordChanged } from "../../utils/successGuide";
 import { LANGUAGES } from "../../utils/constants";
 import ThemeToggle from "../../components/common/ThemeToggle";
 import { resetTour } from "../../components/onboarding/tourStorage";
@@ -40,8 +43,11 @@ import LanguageSwitcher from "../../components/common/LanguageSwitcher";
 
 const Settings = () => {
   const toast = useToast();
+  const fail = useErrorToast();
+  const navigate = useNavigate();
   const { mode } = useTheme();
   const { user, updateUser, logout } = useAuth();
+  const role = user?.role || "citizen";
 
   /* =========================================================
      PASSWORD STATE
@@ -186,20 +192,28 @@ const Settings = () => {
     setSavingPassword(true);
 
     try {
-      await changePassword(pwForm);
+      const res = await changePassword(pwForm);
 
-      toast.success(
-        "Password updated successfully."
-      );
+      // The endpoint answers without a body on some deployments; a change nobody
+      // confirmed must not be reported as one that succeeded.
+      if (!isConfirmed(res)) {
+        toast.error("We could not confirm the password change. Please try again.");
+        return;
+      }
+
+      toast.confirm(passwordChanged(null, { role }), {
+        onAction: (action) => action.to && navigate(action.to),
+      });
 
       setPwForm({
         current_password: "",
         new_password: "",
       });
     } catch (error) {
-      toast.error(
-        getErrorMessage(error)
-      );
+      fail(error, {
+        feature: "password_reset",
+        message: "Your password was not changed.",
+      });
     } finally {
       setSavingPassword(false);
     }
