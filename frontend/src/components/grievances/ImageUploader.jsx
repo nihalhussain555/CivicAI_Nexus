@@ -3,6 +3,7 @@ import { ImagePlus, X, Loader2, Upload, Camera } from "lucide-react";
 import { uploadImage } from "../../services/uploadService";
 import { uploadsBaseUrl } from "../../services/api";
 import { useErrorToast } from "../../hooks/useDiagnostics";
+import { usePermissionGate } from "../../hooks/usePermission";
 import { useToast } from "../../context/ToastContext";
 import { imageUploaded, isConfirmed } from "../../utils/successGuide";
 
@@ -51,6 +52,22 @@ const ImageUploader = ({ attachments, onChange, onReview, onSubmit }) => {
   const toast = useToast();
   const fail = useErrorToast();
 
+  /*
+   * `direct: true` because this app never calls getUserMedia for video: the
+   * `capture` input hands over to the device's own camera app, which is where
+   * the citizen decides. The browser's stored camera state therefore says
+   * nothing useful, and reading it would invent a denial that never happened.
+   */
+  const camera = usePermissionGate("camera", {
+    direct: true,
+    variant: "inline",
+    onAlternative: () => {
+      setMenuOpen(false);
+      setNotices([]);
+      inputRef.current?.click();
+    },
+  });
+
   const note = (text, retryFiles) =>
     setNotices((prev) => [...prev.slice(-3), { id: ++noticeId.current, text, retryFiles }]);
 
@@ -79,6 +96,20 @@ const ImageUploader = ({ attachments, onChange, onReview, onSubmit }) => {
     document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
   }, [menuOpen]);
+
+  /*
+   * React only wires `cancel` for <dialog>, so the picker's dismissal is
+   * listened for on the element itself. Without it, closing the camera app
+   * without a photo is indistinguishable from never having tapped "Take photo".
+   */
+  const { deny: denyCamera } = camera;
+  useEffect(() => {
+    const input = cameraInputRef.current;
+    if (!input) return undefined;
+    const handleCancel = () => denyCamera("cancelled", true);
+    input.addEventListener("cancel", handleCancel);
+    return () => input.removeEventListener("cancel", handleCancel);
+  }, [denyCamera]);
 
   const handleFiles = async (files) => {
     setUploading(true);
@@ -130,17 +161,19 @@ const ImageUploader = ({ attachments, onChange, onReview, onSubmit }) => {
   const openUploadPicker = () => {
     setMenuOpen(false);
     setNotices([]);
+    camera.clear();
     inputRef.current?.click();
   };
 
   const openCamera = () => {
     setMenuOpen(false);
     setNotices([]);
-    cameraInputRef.current?.click();
+    camera.ensure(() => cameraInputRef.current?.click());
   };
 
   return (
     <div>
+      {camera.modal}
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         {attachments.map((a, i) => (
           <div key={i} style={{ position: "relative", width: 84, height: 84 }}>
@@ -221,10 +254,13 @@ const ImageUploader = ({ attachments, onChange, onReview, onSubmit }) => {
         capture="environment"
         hidden
         onChange={(e) => {
+          camera.clear();
           if (e.target.files.length) handleFiles(e.target.files);
           e.target.value = "";
         }}
       />
+
+      {camera.denied}
 
       {notices.length > 0 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>

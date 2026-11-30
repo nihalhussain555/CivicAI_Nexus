@@ -237,7 +237,10 @@ input, select, textarea { font-family: inherit; }
    page swap reads as continuity instead of a reload; it is not a scroll
    animation and costs nothing after the first frame. */
 .app-content > * {
-  animation: page-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* `backwards`, not `both`: a finished animation must leave no transform
+     behind, or every position:fixed descendant (modals, menus) centres against
+     the page instead of the viewport and its buttons fall off the bottom. */
+  animation: page-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 @keyframes page-in {
@@ -4144,9 +4147,11 @@ body {
 .map-shell { position: relative; z-index: 0; }
 
 /* Citizen report picker: the map is clipped to the card radius, and the
-   crosshair/coords bar sits above Leaflet's own panes. */
+   crosshair/coords bar sits above Leaflet's own panes. The z-index keeps the
+   search bar's own stacking inside this box, so it cannot paint over a modal. */
 .location-picker {
   position: relative;
+  z-index: 1;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -5726,3 +5731,134 @@ textarea:focus-visible,
 }
 
 .success-extra { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+
+/* ---------- Permission explanation + recovery ---------- */
+
+.perm-footer { width: 100%; display: flex; flex-direction: column; gap: 9px; }
+.perm-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.perm-footnote { font-size: 11.5px; color: var(--text-faint); line-height: 1.5; margin: 0; }
+
+.perm-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
+
+.perm-icon {
+  width: 38px; height: 38px; flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.perm-head-text { min-width: 0; flex: 1; }
+.perm-ask { font-size: 15.5px; font-weight: 700; letter-spacing: -0.2px; color: var(--text); margin-bottom: 5px; }
+.perm-why { font-size: 13.5px; line-height: 1.6; color: var(--text-muted); margin: 0; }
+
+.perm-block { margin-bottom: 14px; }
+.perm-key {
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.4px; color: var(--text-faint); margin-bottom: 7px;
+}
+
+.perm-uses { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.perm-uses li {
+  position: relative; padding-left: 17px;
+  font-size: 13px; line-height: 1.55; color: var(--text-muted);
+}
+.perm-uses li::before {
+  content: ""; position: absolute; left: 4px; top: 7px;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--border-strong);
+}
+
+.perm-benefit {
+  display: flex; gap: 8px; align-items: flex-start;
+  font-size: 13px; line-height: 1.55; color: var(--text-muted);
+  background: var(--success-soft); border-radius: 9px; padding: 10px 12px; margin: 0 0 12px;
+}
+.perm-benefit svg { color: var(--success); flex-shrink: 0; margin-top: 2px; }
+
+.perm-note {
+  display: flex; gap: 8px; align-items: flex-start;
+  font-size: 12.5px; line-height: 1.55; color: var(--text-muted);
+  border-left: 3px solid var(--border-strong); padding: 2px 0 2px 10px; margin: 0 0 12px;
+}
+.perm-note svg { color: var(--text-faint); flex-shrink: 0; margin-top: 2px; }
+
+.perm-optional {
+  display: flex; gap: 10px; align-items: flex-start;
+  border: 1px dashed var(--border-strong); border-radius: 10px; padding: 11px 12px;
+  background: var(--surface-2);
+}
+.perm-tag {
+  flex-shrink: 0; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.4px; padding: 3px 8px; border-radius: var(--radius-pill);
+  background: var(--info-soft); color: var(--info);
+}
+.perm-optional-text { min-width: 0; }
+.perm-optional-text strong { display: block; font-size: 13px; font-weight: 650; color: var(--text); margin-bottom: 2px; }
+.perm-optional-text p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); }
+
+.perm-denied {
+  border: 1px solid var(--border); border-left: 3px solid var(--warning);
+  border-radius: var(--radius-md); background: var(--surface);
+  padding: 14px 15px; box-shadow: var(--shadow-sm);
+}
+.perm-denied.perm-blocked { border-left-color: var(--danger); }
+/* A closed dialog is not a fault, so it borrows neither the warning nor the
+   danger edge the real denials use. */
+.perm-denied.perm-declined { border-left-color: var(--accent); }
+.perm-denied.perm-declined .perm-denied-icon-wrap { background: var(--accent-soft); color: var(--accent-soft-text); }
+.perm-denied-inline.perm-declined .perm-denied-icon { color: var(--accent-soft-text); }
+
+.perm-denied-head { display: flex; gap: 11px; align-items: flex-start; }
+.perm-denied-icon-wrap {
+  width: 34px; height: 34px; flex-shrink: 0; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--warning-soft); color: var(--warning);
+}
+.perm-blocked .perm-denied-icon-wrap { background: var(--danger-soft); color: var(--danger); }
+.perm-denied-head-text { min-width: 0; flex: 1; }
+.perm-denied-what { font-size: 14.5px; font-weight: 700; letter-spacing: -0.2px; color: var(--text); margin-bottom: 4px; }
+.perm-denied-fix { font-size: 12.5px; line-height: 1.55; color: var(--text-muted); margin: 0; }
+
+.perm-denied-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 13px; }
+.perm-steps-toggle {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: none; border: none; padding: 0; cursor: pointer;
+  font-size: 12px; font-weight: 600; color: var(--accent);
+}
+
+.perm-steps-block {
+  margin-top: 13px; padding-top: 13px; border-top: 1px dashed var(--border);
+}
+.perm-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.perm-steps li { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; line-height: 1.55; color: var(--text-muted); }
+.perm-step-num {
+  flex-shrink: 0; width: 19px; height: 19px; border-radius: 50%;
+  background: var(--surface-hover); color: var(--text);
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.perm-steps-note { margin: 11px 0 0; font-size: 12px; color: var(--text-faint); line-height: 1.5; }
+
+.perm-denied-inline {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  border: none; border-left: none; box-shadow: none; padding: 0;
+  font-size: 12.5px; color: var(--text-muted);
+}
+.perm-denied-inline .perm-denied-icon { color: var(--warning); flex-shrink: 0; }
+.perm-denied-inline.perm-blocked .perm-denied-icon { color: var(--danger); }
+.perm-denied-inline .perm-denied-text { min-width: 0; flex: 1 1 200px; }
+.perm-denied-inline .perm-denied-fix { color: var(--text-faint); }
+.perm-denied-inline .perm-steps { flex-basis: 100%; }
+.perm-alt-link {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: none; border: none; padding: 0; cursor: pointer;
+  font-size: 12px; font-weight: 600; color: var(--accent);
+}
+.perm-alt-link svg { transform: rotate(-90deg); }
+.perm-chevron-open { transform: rotate(180deg); }
+
+@media (max-width: 560px) {
+  .modal-footer { padding: 14px 16px; }
+  .perm-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .perm-optional { flex-direction: column; gap: 8px; }
+}

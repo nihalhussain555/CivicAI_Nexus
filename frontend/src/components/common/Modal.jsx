@@ -1,7 +1,18 @@
 import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+/*
+ * The overlay is portalled to <body> rather than rendered where it was mounted.
+ * `position: fixed` resolves against the nearest transformed, filtered or
+ * contained ancestor — not the viewport — and `z-index` only competes inside the
+ * stacking context it is born in. Every page that mounts a dialog has an
+ * animation or an overflow rule somewhere above it, so in-tree rendering means a
+ * dialog that is off-centre, clipped, or under the sticky topbar, and the only
+ * way to fix that per page is to patch each ancestor one at a time.
+ */
 
 const Modal = ({ open, title, onClose, children, footer }) => {
   const dialogRef = useRef(null);
@@ -50,9 +61,39 @@ const Modal = ({ open, title, onClose, children, footer }) => {
     }
   }, [open]);
 
+  /*
+   * Without this the page behind scrolls: the overlay is full-bleed and opaque
+   * enough that the citizen scrolls and finds the dialog has slid off the
+   * buttons they were reading. Nested dialogs are safe — each one saves the
+   * value it found, so the inner restore leaves the outer lock in place.
+   */
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const { body, documentElement: html } = document;
+    const prev = {
+      body: body.style.overflow,
+      html: html.style.overflow,
+      pad: body.style.paddingRight,
+    };
+    // Overflow on the root hides the scrollbar and would shift centred content,
+    // so its width is given back as body padding.
+    const gutter = window.innerWidth - html.clientWidth;
+
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+    if (gutter > 0) body.style.paddingRight = `${gutter}px`;
+
+    return () => {
+      body.style.overflow = prev.body;
+      html.style.overflow = prev.html;
+      body.style.paddingRight = prev.pad;
+    };
+  }, [open]);
+
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div className="modal-overlay" onClick={onClose}>
       <div
         ref={dialogRef}
@@ -72,7 +113,8 @@ const Modal = ({ open, title, onClose, children, footer }) => {
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-footer">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

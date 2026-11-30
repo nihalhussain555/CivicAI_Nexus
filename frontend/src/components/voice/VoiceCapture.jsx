@@ -3,14 +3,17 @@ import { Mic, Square, Send, Trash2, Loader2, AlertTriangle, Play, Keyboard } fro
 import { transcribeVoiceNote } from "../../services/aiService";
 import { formatDuration } from "../../utils/helpers";
 import { useDiagnostics } from "../../hooks/useDiagnostics";
+import { usePermissionGate } from "../../hooks/usePermission";
 
 /**
  * Voice capture for the assistant: press the microphone, speak the complaint
  * in any supported language, read back what was heard, fix it if it is wrong,
  * then send.
  *
- * Three promises this component is responsible for keeping:
+ * Four promises this component is responsible for keeping:
  *
+ * - the microphone is explained before the browser is asked for it, and typing
+ *   is offered in the same breath, because the mic is never required;
  * - nothing is sent to the assistant until the transcript has been shown, so
  *   a misheard "sewage" never becomes a filed complaint;
  * - the transcript is editable, because recognition on a noisy street
@@ -49,7 +52,7 @@ const VoiceCapture = ({ onAccept, language = "Auto", disabled = false }) => {
   const frameRef = useRef(null);
   const timerRef = useRef(null);
 
-  const { capture } = useDiagnostics();
+  const { capture, diagnose } = useDiagnostics();
 
   // One place records a voice failure: the note on screen and the row on the
   // diagnostics dashboard always come from the same diagnosis.
@@ -76,6 +79,26 @@ const VoiceCapture = ({ onAccept, language = "Auto", disabled = false }) => {
   // The recording itself outlives the live capture: it is revoked once the
   // preview goes away, whether that is a new take, a send, or unmount.
   useEffect(() => () => { if (replayUrl) URL.revokeObjectURL(replayUrl); }, [replayUrl]);
+
+  /*
+   * The manual path for voice already exists: the review phase is a text box
+   * with a Send button. Pointing "Type your complaint instead" at it means the
+   * citizen with no microphone, or no interest in granting one, reaches the same
+   * message as everyone else.
+   */
+  const typeInstead = useCallback(() => {
+    cleanup();
+    setProblem(null);
+    setResult({ needs_text_fallback: true, transcript: "", audio_url: null });
+    setText("");
+    setReplayUrl(null);
+    setPhase(PHASES.review);
+  }, [cleanup]);
+
+  const gate = usePermissionGate("microphone", {
+    onAlternative: typeInstead,
+    variant: "inline",
+  });
 
   const drawWaveform = useCallback(() => {
     const canvas = canvasRef.current;
@@ -120,14 +143,28 @@ const VoiceCapture = ({ onAccept, language = "Auto", disabled = false }) => {
       }));
       return;
     }
+    // Nothing touches the microphone until this returns true: the citizen sees
+    // why it is wanted, and can leave it alone and type instead.
+    await gate.ensure(openMic);
+  };
 
+  const openMic = async () => {
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     } catch (err) {
-      // Was a flat "the microphone was blocked" for every cause: a phone with
-      // no mic, an app holding the mic, and a refused permission are three
-      // different answers for the citizen.
+      /*
+       * Was a flat "the microphone was blocked" for every cause: a phone with no
+       * mic, an app holding the mic, and a refused permission are three
+       * different answers for the citizen.
+       */
+      const denial = gate.reject(err);
+      if (denial?.reason === "blocked") {
+        // Declining the microphone is a decision, not a platform fault, so it is
+        // explained and never counted.
+        diagnose(err, { feature: "voice_capture", category: "voice" });
+        return;
+      }
       fail(capture(err, { feature: "voice_capture", category: "voice" }));
       return;
     }
@@ -207,6 +244,7 @@ const VoiceCapture = ({ onAccept, language = "Auto", disabled = false }) => {
     setText("");
     setReplayUrl(null);
     setProblem(null);
+    gate.clear();
     setPhase(PHASES.idle);
   };
 
@@ -262,6 +300,8 @@ const VoiceCapture = ({ onAccept, language = "Auto", disabled = false }) => {
         .voice-replay { display: flex; align-items: center; gap: 6px; margin-right: auto; }
         .voice-replay audio { height: 30px; max-width: 190px; }
       `}</style>
+
+      {gate.modal}
 
       <p className="voice-status" aria-live="polite" style={{ position: "absolute", left: -9999 }}>
         {phase === PHASES.recording ? "Recording. Press Stop when you have finished speaking." : ""}
@@ -364,7 +404,7 @@ const VoiceCapture = ({ onAccept, language = "Auto", disabled = false }) => {
         </div>
       )}
 
-      {problem && phase !== PHASES.review && (
+      {problem && phase !== PHASES.review && !gate.denial && (
         <div className="voice-note voice-error" role="alert">
           <Keyboard size={14} style={{ flexShrink: 0, marginTop: 1 }} />
           <span>
@@ -373,6 +413,10 @@ const VoiceCapture = ({ onAccept, language = "Auto", disabled = false }) => {
           </span>
         </div>
       )}
+
+      {/* The recovery card outranks the plain note: it carries the retry button,
+          the browser steps when needed, and the way to type instead. */}
+      {phase !== PHASES.review && gate.denial && gate.denied}
     </div>
   );
 };

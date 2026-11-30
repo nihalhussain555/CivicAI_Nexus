@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Loader2, Sparkles, ArrowLeft, Send, AlertCircle, Check, Users } from "lucide-react";
 import { previewAnalysis, submitGrievance, getNearbyReports } from "../../services/grievanceService";
@@ -8,6 +8,7 @@ import { LANGUAGES, DISTRICTS, DISTRICT_CENTERS, STATE_CENTER, STATUS_LABELS } f
 import { useToast } from "../../context/ToastContext";
 import { toDisplayText, formatRelative } from "../../utils/helpers";
 import { useDiagnostics, useErrorToast } from "../../hooks/useDiagnostics";
+import { usePermissionGate } from "../../hooks/usePermission";
 import AIAnalysisPanel from "../../components/ai/AIAnalysisPanel";
 import AIProcessingAnimation from "../../components/ai/AIProcessingAnimation";
 import DiagnosticCard from "../../components/common/DiagnosticCard";
@@ -71,6 +72,23 @@ const ReportIssue = () => {
   const toast = useToast();
   const { capture, diagnose } = useDiagnostics();
   const fail = useErrorToast();
+
+  const districtRef = useRef(null);
+
+  /*
+   * Location is explained before the browser is asked, and refusing it always
+   * leaves a way through: the district select and the map are the manual path, so
+   * focusing the district is what "enter it yourself" means here.
+   */
+  const enterManually = () => {
+    districtRef.current?.scrollIntoView({ block: "center" });
+    districtRef.current?.focus();
+  };
+
+  const gps = usePermissionGate("location", {
+    onAlternative: enterManually,
+    variant: "inline",
+  });
 
   // Derived, not stored: an untouched title field follows the description, and
   // the citizen's own words take over the moment they type one.
@@ -174,11 +192,7 @@ const ReportIssue = () => {
     }
   };
 
-  const useCurrentLocation = () => {
-    if (!navigator.geolocation) {
-      setLocateError("This browser can't share a location.");
-      return;
-    }
+  const readPosition = () => {
     setLocating(true);
     setLocateError(null);
     navigator.geolocation.getCurrentPosition(
@@ -190,30 +204,45 @@ const ReportIssue = () => {
       },
       (error) => {
         setLocating(false);
-        // Code 1 is a denial the citizen may never have seen a prompt for (an
-        // embedded webview, a browser that silently blocks), so the message has
-        // to point at the way out rather than at a permission they didn't refuse.
-        if (error?.code === 1) {
-          // Declining the prompt is the citizen's choice, not a platform
-          // failure: shown, never counted, or the dashboard would measure how
-          // many people pressed "Don't allow".
+        /*
+         * Every PositionError is about the permission or the device, so the
+         * recovery card carries it instead of a flat line: it names the cause,
+         * offers the manual path, and only shows "Try again" where the browser
+         * will really prompt again.
+         *
+         * Code 1 stays out of the diagnostics count — it is the citizen's
+         * decision, and counting it measures how many people press "Don't
+         * allow", not how often the platform fails.
+         */
+        const denial = gps.reject(error);
+        if (denial?.reason === "blocked") {
           diagnose(error, { feature: "location", category: "location" });
-          setLocateError("Location access is blocked.");
-          return;
+        } else {
+          capture(error, { feature: "location", category: "location" });
         }
-        // Unavailable hardware and a fix that never arrived are real faults, so
-        // those do reach the dashboard.
-        capture(error, { feature: "location", category: "location" });
-        setLocateError(
-          error?.code === 3
-            ? "Taking too long to get a fix."
-            : "Couldn't read your location."
-        );
+        if (!denial) setLocateError("Couldn't read your location.");
       },
       // Without `timeout` a browser that never answers the request leaves this
       // call pending forever — the spinner spins and no map ever appears.
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
+  };
+
+  const useCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      // Nothing to ask for, so nothing to retry: the card explains and points at
+      // the search box and the map.
+      gps.deny("unsupported");
+      capture(null, {
+        feature: "location",
+        category: "location",
+        message: "navigator.geolocation unavailable in this browser",
+      });
+      return;
+    }
+    // The explanation comes first; the browser is only asked after the citizen
+    // says Continue.
+    gps.ensure(readPosition);
   };
 
   // The pin moved by tap, drag or search — re-resolve the address for the new
@@ -245,6 +274,7 @@ const ReportIssue = () => {
     setLocation((prev) => ({ ...(prev || {}), district: value }));
     setDistrictConfirmed(!!value);
     setDistrictWasGuessed(false); // citizen took over — no longer just a guess
+    gps.clear(); // the manual path is being used, so the recovery note is spent
   };
 
   const runAnalysis = async () => {
@@ -292,6 +322,8 @@ const ReportIssue = () => {
     setLocation(null);
     setDistrictWasGuessed(false);
     setSubmitError(null);
+    setLocateError(null);
+    gps.clear();
   };
 
   const handleSubmit = async () => {
@@ -356,6 +388,7 @@ const ReportIssue = () => {
 
   return (
     <div style={{ maxWidth: 720, margin: "0 auto" }}>
+      {gps.modal}
       <div className="tabs">
         {STEPS.map((label, i) => (
           <div key={label} className={`tab ${step === i ? "active" : ""}`} style={{ cursor: "default" }}>
@@ -408,6 +441,7 @@ const ReportIssue = () => {
                 District <span style={{ color: "var(--danger)" }}>*</span>
               </label>
               <select
+                ref={districtRef}
                 className="select"
                 value={location?.district || ""}
                 onChange={(e) => handleDistrictChange(e.target.value)}
@@ -441,6 +475,7 @@ const ReportIssue = () => {
               locateError={locateError}
               busy={resolvingPin}
             />
+            {gps.denied}
             <p className="form-hint" style={{ marginTop: 6 }}>
               {pin
                 ? <>Pinned at <strong>{toDisplayText(location?.address, `${pin[0].toFixed(5)}, ${pin[1].toFixed(5)}`)}</strong></>

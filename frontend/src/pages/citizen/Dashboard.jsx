@@ -13,6 +13,7 @@ import { CATEGORY_LABELS } from "../../utils/constants";
 import { formatRelative, toDisplayText } from "../../utils/helpers";
 import { useTranslation } from "../../context/LanguageContext";
 import { useDiagnostics } from "../../hooks/useDiagnostics";
+import { usePermissionGate } from "../../hooks/usePermission";
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -27,7 +28,7 @@ const Dashboard = () => {
   const { user } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { capture } = useDiagnostics();
+  const { capture, diagnose } = useDiagnostics();
   const [grievances, setGrievances] = useState(null);
   const [stats, setStats] = useState({ total: 0, active: 0, resolved: 0 });
   const [listError, setListError] = useState(null);
@@ -37,8 +38,17 @@ const Dashboard = () => {
   const [recording, setRecording] = useState(false);
   const [voiceError, setVoiceError] = useState(null);
   const fileInputRef = useRef();
+  const heroRef = useRef(null);
   const recognitionRef = useRef(null);
   const stoppedByUser = useRef(false);
+
+  // The alternative to dictating is the text box that is already on screen, so
+  // "type it instead" only has to move the caret there.
+  const typeInstead = useCallback(() => heroRef.current?.focus(), []);
+  const mic = usePermissionGate("microphone", {
+    onAlternative: typeInstead,
+    variant: "inline",
+  });
 
   const loadGrievances = useCallback(() => {
     setGrievances(null);
@@ -60,16 +70,22 @@ const Dashboard = () => {
 
   useEffect(() => { loadGrievances(); }, [loadGrievances]);
 
-  const toggleVoice = () => {
-    if (!SpeechRecognition) return;
+  /*
+   * One place decides what a dictation failure means. `mic.reject` returns null
+   * for anything that is not about the permission, so a dead network or a
+   * misbehaving speech service keeps the diagnosis line it always had.
+   */
+  const voiceFailure = (error, extra) => {
+    const denial = mic.reject(error);
+    // A refusal is the citizen's decision rather than a platform fault: it is
+    // explained by the recovery card and never filed. A missing or busy
+    // microphone is a real device fault and keeps its dashboard row.
+    const build = denial?.reason === "blocked" ? diagnose : capture;
+    const result = build(error, { feature: "speech_recognition", category: "voice", ...extra });
+    if (!denial) setVoiceError(result);
+  };
 
-    if (recording) {
-      stoppedByUser.current = true;
-      recognitionRef.current?.stop();
-      setRecording(false);
-      return;
-    }
-
+  const startDictation = () => {
     const recognition = new SpeechRecognition();
     recognition.lang = "en-IN";
     recognition.interimResults = false;
@@ -89,11 +105,7 @@ const Dashboard = () => {
         stoppedByUser.current = false;
         return;
       }
-      setVoiceError(capture(event, {
-        feature: "speech_recognition",
-        category: "voice",
-        speechError: event.error,
-      }));
+      voiceFailure(event, { speechError: event.error });
     };
 
     recognitionRef.current = recognition;
@@ -103,10 +115,25 @@ const Dashboard = () => {
     try {
       recognition.start();
     } catch (err) {
-      setVoiceError(capture(err, { feature: "speech_recognition", category: "voice" }));
+      voiceFailure(err);
       return;
     }
     setRecording(true);
+  };
+
+  const toggleVoice = () => {
+    if (!SpeechRecognition) return;
+
+    if (recording) {
+      stoppedByUser.current = true;
+      recognitionRef.current?.stop();
+      setRecording(false);
+      return;
+    }
+
+    setVoiceError(null);
+    mic.clear();
+    mic.ensure(startDictation);
   };
 
   const handleFilePick = (e) => {
@@ -135,6 +162,7 @@ const Dashboard = () => {
 
       <div className="hero-input-card">
         <textarea
+          ref={heroRef}
           rows={2}
           value={heroText}
           onChange={(e) => setHeroText(e.target.value)}
@@ -167,6 +195,11 @@ const Dashboard = () => {
             <ArrowUp size={17} />
           </button>
         </div>
+
+        {/* The microphone recovery belongs inside the card it failed from, and it
+            always leaves the typing path on screen. */}
+        {mic.denied}
+        {mic.modal}
       </div>
 
       <div className="stats-pill-row">
