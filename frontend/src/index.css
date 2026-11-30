@@ -5857,6 +5857,152 @@ textarea:focus-visible,
 .perm-alt-link svg { transform: rotate(-90deg); }
 .perm-chevron-open { transform: rotate(180deg); }
 
+/* ---- Settings: permissions list ---- */
+
+.permissions-card { padding: 4px 18px; }
+
+.perm-row {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.perm-row:last-child { border-bottom: none; }
+
+.perm-row-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.perm-row-text { min-width: 0; flex: 1; }
+
+.perm-row-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.perm-row-title h3 {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.perm-row-text p {
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  max-width: 66ch;
+}
+
+.perm-row-text .perm-row-used { font-size: 12px; color: var(--text-faint); }
+.perm-row-text .perm-row-note { font-size: 12px; color: var(--text-faint); }
+
+.perm-row-used span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-right: 3px;
+}
+
+.perm-row-text .perm-row-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.perm-row-ok svg { flex-shrink: 0; }
+
+.perm-status {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2.5px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-hover);
+  color: var(--text-faint);
+}
+
+.perm-status-ok { background: var(--success-soft); color: var(--success); }
+.perm-status-bad { background: var(--danger-soft); color: var(--danger); }
+.perm-status-info { background: var(--info-soft); color: var(--info); }
+
+.perm-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  max-width: 190px;
+}
+
+.perm-row-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--success);
+}
+
+.perm-row-muted {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-faint);
+  text-align: right;
+}
+
+/* The steps hang under the description, where the eye already is, rather than
+   under the button that was just suppressed because it cannot work. */
+.perm-row-steps { margin-left: 49px; }
+.perm-row-warn .perm-row-steps-toggle { display: flex; margin-top: 7px; }
+
+.perm-row-alt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+}
+
+.perm-row-alt .perm-optional-text { flex: 1 1 220px; }
+.perm-row-alt .perm-alt-link { flex-shrink: 0; }
+
+.permissions-footnote {
+  margin-top: 11px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-faint);
+}
+
+@media (max-width: 640px) {
+  .perm-row-main { flex-wrap: wrap; }
+
+  .perm-row-actions {
+    width: 100%;
+    max-width: none;
+    justify-content: flex-start;
+    margin-left: 49px;
+  }
+
+  .perm-row-muted { text-align: left; }
+  .perm-row-steps { margin-left: 0; }
+}
+
 @media (max-width: 560px) {
   .modal-footer { padding: 14px 16px; }
   .perm-actions .btn { flex: 1 1 auto; justify-content: center; }

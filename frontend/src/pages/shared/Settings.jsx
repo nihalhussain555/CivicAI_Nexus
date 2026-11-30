@@ -39,6 +39,7 @@ import { LANGUAGES } from "../../utils/constants";
 import ThemeToggle from "../../components/common/ThemeToggle";
 import { resetTour } from "../../components/onboarding/tourStorage";
 import PushNotificationToggle from "../../components/common/PushNotificationToggle";
+import PermissionSettings from "../../components/common/PermissionSettings";
 import LanguageSwitcher from "../../components/common/LanguageSwitcher";
 
 const Settings = () => {
@@ -511,6 +512,13 @@ const Settings = () => {
         </div>
 
       </section>
+
+
+      {/* =====================================================
+          BROWSER PERMISSIONS
+      ====================================================== */}
+
+      <PermissionSettings role={role} />
 
 
       {/* =====================================================

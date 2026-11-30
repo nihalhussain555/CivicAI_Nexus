@@ -19,6 +19,7 @@ export const PERMISSIONS = {
     id: "location",
     label: "Location",
     heading: "Location access",
+    usedOn: "Putting the issue on the map when you report it",
     ask: "Use your location for this report?",
     why: "We need your location to identify the approximate area where the civic issue occurred and help route your complaint to the relevant department.",
     uses: [
@@ -46,6 +47,7 @@ export const PERMISSIONS = {
     id: "microphone",
     label: "Microphone",
     heading: "Microphone access",
+    usedOn: "Speaking a complaint instead of typing it",
     ask: "Speak your complaint instead of typing it?",
     why: "We need microphone access to convert your spoken complaint into text.",
     uses: [
@@ -63,6 +65,7 @@ export const PERMISSIONS = {
     id: "camera",
     label: "Camera",
     heading: "Camera access",
+    usedOn: "Photographing the issue while filing a report",
     ask: "Take a photo of the issue now?",
     why: "Camera access allows you to take a photo of the issue directly from your device and attach it to your complaint.",
     uses: [
@@ -74,6 +77,14 @@ export const PERMISSIONS = {
     // device's own camera app is what asks for the camera, and refusing there
     // costs the citizen nothing.
     note: "This app does not ask for the camera itself — your device's camera opens, and you decide there.",
+    /*
+     * A settings screen can only prompt for something the page itself requests.
+     * Nothing here does: `<input capture>` hands off to the device camera, which
+     * asks in its own app. Offering an "Allow camera" button would raise a prompt
+     * for a permission this app never uses — exactly the unnecessary request the
+     * kit exists to prevent — so the row explains instead.
+     */
+    requestable: false,
     alternative: {
       title: "Upload a photo you already have",
       note: "Choose from your gallery or files instead. It attaches the same way.",
@@ -83,6 +94,7 @@ export const PERMISSIONS = {
     id: "notifications",
     label: "Notifications",
     heading: "Notifications",
+    usedOn: "Alerting you on this device when a complaint moves",
     ask: "Get notified when your complaints change?",
     why: "We use browser notifications to tell you when a complaint is assigned, resolved, or needs more information from you.",
     uses: [
@@ -119,6 +131,28 @@ export const STATUS = {
 };
 
 const has = (id) => Object.prototype.hasOwnProperty.call(PERMISSIONS, id);
+
+/*
+ * `Notification.permission` spells the never-asked state "default" while the
+ * Permissions API spells it "prompt". Both are flattened to one vocabulary here,
+ * or a status list meets a value it has no label for.
+ */
+const normalize = (state) => (state === "default" ? STATUS.PROMPT : state);
+
+/*
+ * A feature with no API behind it — no geolocation object, no mediaDevices on an
+ * insecure origin, no Notification constructor — cannot be granted from this page
+ * at all. It is reported as unavailable rather than as something the citizen
+ * refused, which is the difference between an explanation and an accusation.
+ */
+const CAPABLE = {
+  location: () => typeof navigator !== "undefined" && !!navigator.geolocation,
+  microphone: () => typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia,
+  camera: () => typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia,
+  notifications: () => typeof Notification !== "undefined",
+};
+
+export const isCapable = (id) => (CAPABLE[id] ? CAPABLE[id]() : true);
 
 export const describe = (id) => {
   if (!has(id)) {
@@ -173,21 +207,82 @@ export const forgetConsent = (id) => {
 export const readStatus = async (id) => {
   const name = QUERY_NAMES[id];
   if (!name) return STATUS.UNKNOWN;
+  if (!isCapable(id)) return STATUS.UNSUPPORTED;
 
   if (id === "notifications") {
-    return typeof Notification === "undefined" ? STATUS.UNSUPPORTED : Notification.permission;
+    return normalize(Notification.permission);
   }
-  if (id === "location" && typeof navigator === "undefined") return STATUS.UNSUPPORTED;
 
   try {
     if (!navigator.permissions?.query) return STATUS.UNKNOWN;
     const result = await navigator.permissions.query({ name });
-    return result.state;
+    return normalize(result.state);
   } catch {
     // An unqueryable name is not a denial — assume the prompt is available.
     return STATUS.UNKNOWN;
   }
 };
+
+/*
+ * The live half of readStatus. A `PermissionStatus` object is a subscription, not
+ * a snapshot: `onchange` fires when the citizen answers the browser prompt, when
+ * they revoke from the address bar, and when they change it in another tab.
+ * A settings screen that reads once on mount would sit there showing a state the
+ * browser moved past seconds later, so every caller gets the current value
+ * immediately and every value after that as it happens.
+ *
+ * Browsers differ on how faithfully `onchange` fires (Safari least of all), so the
+ * page also re-reads whenever it regains focus. Returns the unsubscribe.
+ */
+export const watchStatus = (id, onChange) => {
+  let alive = true;
+  let live = null;
+
+  const emit = (next) => {
+    if (alive) onChange(next);
+  };
+  const recheck = () => {
+    readStatus(id).then(emit, () => emit(STATUS.UNKNOWN));
+  };
+
+  recheck();
+
+  const name = QUERY_NAMES[id];
+  if (name && isCapable(id) && navigator.permissions?.query) {
+    navigator.permissions
+      .query({ name })
+      .then((status) => {
+        if (!alive) return;
+        live = status;
+        status.onchange = () => emit(normalize(status.state));
+        emit(normalize(status.state));
+      })
+      .catch(() => {
+        // Nothing to subscribe to — the focus re-read below still keeps it fresh.
+      });
+  }
+
+  const onVisible = () => {
+    if (document.visibilityState === "visible") recheck();
+  };
+  const onFocus = () => recheck();
+  document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("focus", onFocus);
+
+  return () => {
+    alive = false;
+    if (live) live.onchange = null;
+    document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("focus", onFocus);
+  };
+};
+
+/*
+ * Whether a settings screen may offer a button that raises this prompt at all.
+ * Camera is false: the app hands off to the device's camera app, so a page-level
+ * request would ask for something the app never uses.
+ */
+export const isRequestable = (id) => describe(id).requestable !== false;
 
 /*
  * A browser that has already been told "No" will not show the prompt again for

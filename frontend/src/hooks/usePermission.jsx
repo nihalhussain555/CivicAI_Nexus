@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   STATUS,
   canPrompt,
@@ -9,6 +9,7 @@ import {
   isPermissionFailure,
   readStatus,
   rememberConsent,
+  watchStatus,
 } from "../utils/permissionKit";
 import PermissionModal from "../components/common/PermissionModal";
 import PermissionDenied from "../components/common/PermissionDenied";
@@ -182,6 +183,25 @@ export function usePermissionGate(id, options = {}) {
   ) : null;
 
   return { ensure, accept, chooseAlternative, close, reject, deny, clear, retry, denial: shown, status, modal, denied };
+}
+
+/*
+ * The live status of one permission, for screens that display it rather than gate
+ * an action on it. Reading is passive: `permissions.query` never raises a prompt,
+ * which is what lets a settings list show four states on load without asking for
+ * anything. `null` means "still reading", so a row never flashes a status the
+ * browser has not actually reported.
+ */
+export function usePermissionStatus(id) {
+  const [state, setState] = useState(null);
+
+  useEffect(() => watchStatus(id, setState), [id]);
+
+  const refresh = useCallback(() => {
+    readStatus(id).then(setState, () => setState(STATUS.UNKNOWN));
+  }, [id]);
+
+  return [state, refresh];
 }
 
 export default usePermissionGate;
