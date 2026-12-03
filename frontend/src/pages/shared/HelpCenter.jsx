@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Bot, LifeBuoy, Mail } from "lucide-react";
+import { ArrowRight, LifeBuoy, Mail } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import IssueReportDialog from "../../components/common/IssueReportDialog";
+import AssistantMark from "../../components/common/AssistantMark";
 
 /*
  * Support lives here rather than as a loose icon in the topbar, where the button
@@ -79,7 +80,7 @@ const HelpCenter = () => {
         <h2>Ask instead of searching</h2>
         <div className="help-aside">
           <Link to={assistantPath} className="help-card">
-            <Bot size={20} />
+            <AssistantMark size={26} />
             <div>
               <strong>CivicAI assistant</strong>
               <p>

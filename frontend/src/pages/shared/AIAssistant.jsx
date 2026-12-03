@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Bot, Send, Sparkles, Plus, MessageSquare, Trash2, History, X, AlertCircle, RefreshCw, FilePlus, Clock, RotateCcw } from "lucide-react";
+import { Send, Sparkles, Plus, MessageSquare, Trash2, History, X, AlertCircle, RefreshCw, FilePlus, Clock, RotateCcw } from "lucide-react";
 import { chatWithAssistant, listChatSessions, getChatSession, deleteChatSession, } from "../../services/aiService";
 import { uploadsBaseUrl } from "../../services/api";
 import { useAuth } from "../../hooks/useAuth";
@@ -10,6 +10,7 @@ import ChatMessage from "../../components/ai/ChatMessage";
 import DiagnosticCard from "../../components/common/DiagnosticCard";
 import ListenButton from "../../components/voice/ListenButton";
 import VoiceCapture from "../../components/voice/VoiceCapture";
+import AssistantMark from "../../components/common/AssistantMark";
 const AIThinkingLoader = ({ small = false }) => {
   const [statusIndex, setStatusIndex] = useState(0);
 
@@ -590,7 +591,7 @@ const AIAssistant = () => {
 
             <div>
               <h1>
-                <Bot size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "var(--accent-ink)" }} />{content.title}
+                <AssistantMark size={24} style={{ verticalAlign: "-2px", marginRight: 9 }} />{content.title}
               </h1>
               <p>{content.subtitle}</p>
             </div>

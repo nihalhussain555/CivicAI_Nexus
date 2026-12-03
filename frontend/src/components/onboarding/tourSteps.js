@@ -5,7 +5,6 @@ import {
   FileText,
   Trophy,
   AlertTriangle,
-  Bot,
   ListChecks,
   BarChart3,
   Building2,
@@ -17,6 +16,7 @@ import {
   Settings,
   Bell,
 } from "lucide-react";
+import AssistantMark from "../common/AssistantMark";
 
 /*
  * Find an existing sidebar item using its React Router route.
@@ -101,7 +101,7 @@ export const TOUR_STEPS_BY_ROLE = {
     },
 
     {
-      icon: Bot,
+      icon: AssistantMark,
       title: "Ask CivicAI",
       description:
         "Use the CivicAI assistant when you need help understanding the platform, reporting an issue, or getting information about your grievances.",
@@ -184,7 +184,7 @@ export const TOUR_STEPS_BY_ROLE = {
     },
 
     {
-      icon: Bot,
+      icon: AssistantMark,
       title: "AI Copilot",
       description:
         "Use the AI Copilot to help understand grievance details, summarize case history, and assist with your workflow.",
@@ -327,7 +327,7 @@ export const TOUR_STEPS_BY_ROLE = {
     },
 
     {
-      icon: Bot,
+      icon: AssistantMark,
       title: "AI Assistant",
       description:
         "Ask the CivicAI assistant for help understanding platform information and administrative workflows.",
@@ -450,7 +450,7 @@ export const TOUR_STEPS_BY_ROLE = {
     },
 
     {
-      icon: Bot,
+      icon: AssistantMark,
       title: "AI Assistant",
       description:
         "Ask the CivicAI assistant for help with administrative information and platform workflows.",

@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from "react";
-import { Bot, Send, Sparkles, Loader2 } from "lucide-react";
+import { Send, Sparkles, Loader2 } from "lucide-react";
 import { chatWithAssistant } from "../../services/aiService";
 import { useDiagnostics } from "../../hooks/useDiagnostics";
 import DiagnosticCard from "../../components/common/DiagnosticCard";
+import AssistantMark from "../../components/common/AssistantMark";
 
 const SUGGESTIONS = [
   "How does department routing work?",
@@ -51,7 +52,7 @@ const Copilot = () => {
   return (
     <div style={{ maxWidth: 720, margin: "0 auto", display: "flex", flexDirection: "column", height: "calc(100vh - 160px)" }}>
       <div className="page-header">
-        <div><h1><Bot size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "var(--accent-ink)" }} />AI Copilot Assistant</h1>
+        <div><h1><AssistantMark size={24} style={{ verticalAlign: "-2px", marginRight: 9 }} />AI Copilot Assistant</h1>
           <p>General guidance on platform behavior — for a specific case's brief, open that grievance directly.</p></div>
       </div>
 

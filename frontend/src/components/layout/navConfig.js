@@ -24,6 +24,7 @@ import {
   Stethoscope,
   LifeBuoy,
 } from "lucide-react";
+import AssistantMark from "../common/AssistantMark";
 
 /*
  * `group` is the translation key (see LanguageContext nav.* entries) for the

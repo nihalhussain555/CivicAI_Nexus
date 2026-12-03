@@ -1829,6 +1829,21 @@ input, select, textarea { font-family: inherit; }
   width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
   border-radius: 12px; background: var(--accent); color: white; flex-shrink: 0;
 }
+
+/* Once the assistant's own artwork fills the tile, the accent plate behind it
+   would only show through the mark's transparent corners. */
+.ai-icon:has(.ai-mark) { background: none; }
+
+/* The mark is an image sitting where a lucide glyph used to, so it takes over
+   what those got for free: no shrinking inside a flex row, and a baseline that
+   reads as level with the words it leads. Its rounded corners are baked into
+   the file; the radius here only matters if the asset is ever swapped. */
+.ai-mark {
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+  border-radius: 22%;
+}
 .ai-header small { display: block; margin-top: 3px; color: var(--text-muted); }
 
 .message { max-width: 88%; padding: 13px 15px; border-radius: 14px; margin-top: 18px; line-height: 1.5; font-size: 13.5px; }

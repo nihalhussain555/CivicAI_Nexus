@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
 import {
-  Bot, Mic, Languages, ShieldCheck, ArrowRight, MapPin, Users2,
+  Mic, Languages, ShieldCheck, ArrowRight, MapPin, Users2,
   BarChart3, CheckCircle2, Sparkles,
 } from "lucide-react";
 import PublicNavbar from "../../components/layout/PublicNavbar";
 import PublicFooter from "../../components/layout/PublicFooter";
+import AssistantMark from "../../components/common/AssistantMark";
 
 function Landing() {
   return (
@@ -44,7 +45,7 @@ function Landing() {
   
           <div className="hero-card">
             <div className="ai-header">
-              <div className="ai-icon"><Bot size={20} /></div>
+              <div className="ai-icon"><AssistantMark size={42} /></div>
               <div>
                 <strong>AI Analysis</strong>
                 <small>Live preview, before you submit</small>

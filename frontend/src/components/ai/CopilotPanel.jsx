@@ -1,5 +1,6 @@
-import { Bot, RefreshCcw } from "lucide-react";
-import LoadingSpinner from "../common/LoadingSpinner";  
+import { RefreshCcw } from "lucide-react";
+import LoadingSpinner from "../common/LoadingSpinner";
+import AssistantMark from "../common/AssistantMark";
 import { toDisplayText } from "../../utils/helpers";
 
 const CopilotPanel = ({ brief, loading, onRefresh }) => {
@@ -7,7 +8,7 @@ const CopilotPanel = ({ brief, loading, onRefresh }) => {
     <div className="card" style={{ borderColor: "var(--accent)" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Bot size={16} color="var(--accent-ink)" />
+          <AssistantMark size={20} />
           <strong style={{ fontSize: 14 }}>AI Copilot</strong>
         </div>
         <button className="icon-button" onClick={onRefresh} aria-label="Refresh Copilot brief" disabled={loading}>
