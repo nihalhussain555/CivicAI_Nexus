@@ -438,7 +438,7 @@ const ReportIssue = () => {
             </div>
             <div className="form-group">
               <label className="form-label">
-                District <span style={{ color: "var(--danger)" }}>*</span>
+                District <span style={{ color: "var(--danger-ink)" }}>*</span>
               </label>
               <select
                 ref={districtRef}
@@ -453,7 +453,7 @@ const ReportIssue = () => {
                 <p className="form-hint">Auto-detected from your location — change it if this isn't right.</p>
               )}
               {!location?.district && (
-                <p className="form-hint" style={{ color: "var(--danger)", display: "flex", alignItems: "center", gap: 5 }}>
+                <p className="form-hint" style={{ color: "var(--danger-ink)", display: "flex", alignItems: "center", gap: 5 }}>
                   <AlertCircle size={12} /> Required — this decides which officer receives your report.
                 </p>
               )}
@@ -462,7 +462,7 @@ const ReportIssue = () => {
 
           <div className="form-group">
             <label className="form-label" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              Exact location <span style={{ color: "var(--danger)" }}>*</span>
+              Exact location <span style={{ color: "var(--danger-ink)" }}>*</span>
               {resolvingPin && <Loader2 size={12} className="spin" style={{ color: "var(--text-faint)" }} />}
             </label>
             <LocationPicker

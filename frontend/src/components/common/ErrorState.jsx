@@ -30,7 +30,7 @@ const ErrorState = ({
     // rather than an empty diagnosis card with blank rows.
     return (
       <div className="state-block">
-        <AlertTriangle size={40} strokeWidth={1.5} color="var(--danger)" />
+        <AlertTriangle size={40} strokeWidth={1.5} color="var(--danger-ink)" />
         <h3>Something went wrong</h3>
         {onRetry && (
           <button className="btn btn-secondary btn-sm" style={{ marginTop: 16 }} onClick={onRetry}>
@@ -44,7 +44,7 @@ const ErrorState = ({
   if (!built) {
     return (
       <div className="state-block">
-        <AlertTriangle size={40} strokeWidth={1.5} color="var(--danger)" />
+        <AlertTriangle size={40} strokeWidth={1.5} color="var(--danger-ink)" />
         {title && <h3>{title}</h3>}
         {description && <p>{description}</p>}
         {onRetry && (

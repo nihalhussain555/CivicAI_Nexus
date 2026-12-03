@@ -266,7 +266,7 @@ const VoiceCapture = ({ onAccept, language = "Auto", disabled = false }) => {
         .voice-mic-btn:hover:not(:disabled) { background: var(--surface-hover); color: var(--text); }
         .voice-mic-btn:disabled { opacity: .5; cursor: not-allowed; }
         .voice-mic-btn.live {
-          border-color: var(--danger); color: var(--danger);
+          border-color: var(--danger); color: var(--danger-ink);
           background: color-mix(in srgb, var(--danger) 8%, var(--surface));
           animation: voicePulse 1.4s ease-in-out infinite;
         }
@@ -288,7 +288,7 @@ const VoiceCapture = ({ onAccept, language = "Auto", disabled = false }) => {
           color: var(--warning); background: var(--warning-soft);
           border-radius: 9px; padding: 8px 10px; margin-bottom: 8px;
         }
-        .voice-error { color: var(--danger); background: var(--danger-soft); }
+        .voice-error { color: var(--danger-ink); background: var(--danger-soft); }
         .voice-note-fix { display: block; margin-top: 3px; color: var(--text-muted); }
         .voice-textarea {
           width: 100%; min-height: 68px; resize: vertical; border-radius: 9px;

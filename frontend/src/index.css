@@ -51,7 +51,7 @@
   /* Text */
   --text: #171b2e;
   --text-muted: #5a6180;
-  --text-faint: #8a90ac;
+  --text-faint: #646c89;
 
   /* Interactive. --accent paints fills and structure; --accent-ink is the
      same hue pushed dark enough to carry text and icons on a light panel. */
@@ -74,6 +74,7 @@
   --danger: #dc2626;
   --danger-solid: #dc2626;
   --danger-soft: rgba(220, 38, 38, 0.10);
+  --danger-ink: #b91c1c;
   --info: #0e7490;
   --info-soft: rgba(14, 116, 144, 0.10);
 
@@ -158,7 +159,7 @@
 
   --text: #f8fafc;
   --text-muted: #aab2cc;
-  --text-faint: #7c86a6;
+  --text-faint: #8b95b4;
 
   /* --accent is the palette's primary purple and carries fills, borders and
      glow; --accent-ink is its lighter twin, used wherever purple has to be
@@ -179,6 +180,9 @@
   --danger: #ef4444;
   --danger-solid: #dc2626;
   --danger-soft: rgba(239, 68, 68, 0.15);
+  /* #ef4444 is the fill; as text on navy glass it lands at ~4.0:1, so error
+     copy reads with red-400 instead. */
+  --danger-ink: #f87171;
   --info: #38bdf8;
   --info-soft: rgba(56, 189, 248, 0.13);
 
@@ -701,7 +705,7 @@ input, select, textarea { font-family: inherit; }
 .stat-card .stat-sub { font-size: 12px; color: var(--text-faint); }
 
 /* A KPI that counts something bad is coloured, not just labelled. */
-.stat-card .stat-value.is-danger { color: var(--danger); }
+.stat-card .stat-value.is-danger { color: var(--danger-ink); }
 .stat-card .stat-value.is-warning { color: var(--warning); }
 
 .grid { display: grid; gap: 16px; }
@@ -891,7 +895,7 @@ input, select, textarea { font-family: inherit; }
 }
 
 .form-hint { font-size: 12px; color: var(--text-faint); margin-top: 5px; line-height: 1.5; }
-.form-error { font-size: 12px; color: var(--danger); margin-top: 5px; font-weight: 600; }
+.form-error { font-size: 12px; color: var(--danger-ink); margin-top: 5px; font-weight: 600; }
 
 .input, .select, .textarea {
   width: 100%;
@@ -972,12 +976,12 @@ input, select, textarea { font-family: inherit; }
 .badge-low { background: color-mix(in srgb, var(--priority-low) 12%, var(--surface)); color: var(--priority-low); }
 .badge-medium { background: color-mix(in srgb, var(--priority-medium) 13%, var(--surface)); color: var(--priority-medium); }
 .badge-high { background: color-mix(in srgb, var(--priority-high) 13%, var(--surface)); color: var(--priority-high); }
-.badge-critical { background: color-mix(in srgb, var(--priority-critical) 12%, var(--surface)); color: var(--priority-critical); }
+.badge-critical { background: color-mix(in srgb, var(--priority-critical) 12%, var(--surface)); color: var(--danger-ink); }
 
 .badge-status { background: var(--accent-soft); color: var(--accent-soft-text); }
 .badge-neutral { background: var(--surface-hover); color: var(--text-muted); }
 .badge-success { background: color-mix(in srgb, var(--success) 12%, var(--surface)); color: var(--success); }
-.badge-danger { background: color-mix(in srgb, var(--danger) 11%, var(--surface)); color: var(--danger); }
+.badge-danger { background: color-mix(in srgb, var(--danger) 11%, var(--surface)); color: var(--danger-ink); }
 
 /* Badged headers wrap instead of pushing detail cards past the viewport. */
 .badge-row {
@@ -1106,7 +1110,7 @@ input, select, textarea { font-family: inherit; }
 .toast-success .toast-progress { background: var(--success); }
 
 .toast-error { border-left-color: var(--danger); }
-.toast-error .toast-icon-wrap { background: var(--danger-soft); color: var(--danger); }
+.toast-error .toast-icon-wrap { background: var(--danger-soft); color: var(--danger-ink); }
 .toast-error .toast-progress { background: var(--danger); }
 
 .toast-info { border-left-color: var(--info); }
@@ -1384,13 +1388,13 @@ input, select, textarea { font-family: inherit; }
   font-weight: 700;
 }
 
-.verdict-pill-fake { background: var(--danger-soft); color: var(--danger); }
+.verdict-pill-fake { background: var(--danger-soft); color: var(--danger-ink); }
 .verdict-pill-review { background: var(--warning-soft); color: var(--warning); }
 .verdict-pill-genuine { background: var(--success-soft); color: var(--priority-low); }
 
 .signal-list { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; }
 .signal-line { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
-.signal-line strong { color: var(--danger); }
+.signal-line strong { color: var(--danger-ink); }
 
 .meta-row {
   display: flex;
@@ -1444,7 +1448,7 @@ input, select, textarea { font-family: inherit; }
 .bar-value { width: 86px; text-align: right; color: var(--text-muted); flex-shrink: 0; }
 
 /* Count that names a problem, used in the trailing column of a row. */
-.count-danger { font-size: 15px; font-weight: 800; color: var(--danger); }
+.count-danger { font-size: 15px; font-weight: 800; color: var(--danger-ink); }
 
 /* Sub-block heading inside a card: transcript, attachments, mini map. */
 .sub-head { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
@@ -1897,7 +1901,7 @@ input, select, textarea { font-family: inherit; }
 .showcase-dashboard { align-self: center; width: min(100%, 355px); padding: 16px; border: 1px solid rgba(255,255,255,.34); border-radius: 16px; background: rgba(255,255,255,.95); box-shadow: 0 22px 40px rgba(4, 12, 40, .35); color: #1e294f; transform: rotate(-1.5deg); }
 .showcase-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px; font-weight: 700; }.showcase-status span { display: inline-flex; align-items: center; gap: 5px; color: #68718b; }.showcase-status span svg { color: #7c3aed; }.showcase-status strong { border-radius: 999px; background: #e5f8eb; color: #15803d; font-size: 10px; padding: 5px 8px; }
 .showcase-map { height: 105px; margin: 14px 0; position: relative; overflow: hidden; border-radius: 11px; background-color: #f1eeff; background-image: linear-gradient(35deg, transparent 43%, #d8ccf8 44% 46%, transparent 47%), linear-gradient(117deg, transparent 43%, #d8ccf8 44% 47%, transparent 48%), linear-gradient(0deg, transparent 47%, #e3dbfb 48% 51%, transparent 52%); }.showcase-map i { position: absolute; width: 25px; height: 25px; border: 5px solid #b9a5f7; border-radius: 50%; opacity: .35; }.showcase-map i:nth-of-type(1) { top: 14px; left: 18%; }.showcase-map i:nth-of-type(2) { right: 16%; bottom: 12px; }.showcase-map i:nth-of-type(3) { top: 37px; right: 34%; width: 12px; height: 12px; border-width: 3px; }.map-pin { position: absolute; z-index: 1; top: 29px; left: 51%; color: #7c3aed; filter: drop-shadow(0 4px 4px rgba(124,58,237,.28)); }
-.showcase-update { display: flex; align-items: center; gap: 10px; padding-top: 13px; border-top: 1px solid #e5e9f2; }.showcase-check { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: #e7f9ee; color: #15803d; }.showcase-update strong, .showcase-update span { display: block; }.showcase-update strong { font-size: 12px; }.showcase-update span { color: #8b94aa; font-size: 10.5px; margin-top: 2px; }
+.showcase-update { display: flex; align-items: center; gap: 10px; padding-top: 13px; border-top: 1px solid #e5e9f2; }.showcase-check { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: #e7f9ee; color: #15803d; }.showcase-update strong, .showcase-update span { display: block; }.showcase-update strong { font-size: 12px; }.showcase-update span { color: #5f6b85; font-size: 10.5px; margin-top: 2px; }
 @media (min-width: 901px) and (max-height: 850px) { .auth-shell { padding: 20px; }.auth-card, .auth-frame-login .auth-card { padding: 28px 52px; }.auth-topline { margin-bottom: 26px; }.auth-heading h1 { font-size: 29px; }.auth-heading p { margin-bottom: 18px; }.auth-card .form-group { margin-bottom: 12px; }.role-grid { margin-bottom: 12px; }.role-choice { min-height: 60px; padding: 7px 5px; }.role-choice small { display: none; }.auth-divider { margin: 12px 0; }.auth-demo-button { min-height: 40px; }.auth-submit { min-height: 42px; }.auth-visual { padding: 30px; }.showcase-copy { margin-bottom: 18px; }.showcase-copy h2 { font-size: 28px; }.showcase-dashboard { padding: 13px; }.showcase-map { height: 82px; margin: 10px 0; } }
 @media (max-width: 900px) { .auth-frame { grid-template-columns: 1fr; max-width: 600px; min-height: auto; }.auth-visual { display: flex; min-height: 420px; }.auth-card { padding: 42px clamp(28px, 7vw, 62px); }.auth-card-wide { max-width: 500px; }.auth-frame-login .auth-card { padding-block: 42px; } }
 @media (max-width: 560px) { .auth-shell { padding: 0; background: transparent; }.auth-frame { border-radius: 0; border: 0; box-shadow: none; min-height: 100vh; }.auth-card { padding: 28px 22px 38px; }.auth-topline { margin-bottom: 40px; align-items: flex-start; }.auth-topline p { font-size: 11.5px; white-space: normal; text-align: right; }.auth-heading h1 { font-size: 28px; }.auth-visual { min-height: 380px; padding: 32px 24px; }.showcase-copy h2 { font-size: 27px; }.showcase-dashboard { transform: none; }.role-choice small { display: none; }.role-choice { min-height: 58px; }.auth-frame-login .auth-card { padding-block: 28px; } }
@@ -1983,12 +1987,12 @@ input, select, textarea { font-family: inherit; }
 
 .sidebar-logout-btn {
   background: transparent;
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .sidebar-logout-btn:hover {
   background: var(--danger-soft);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 /* ---------- Location picker pin (removes Leaflet's default icon chrome) ---------- */
@@ -2311,7 +2315,7 @@ input, select, textarea { font-family: inherit; }
 .field-error {
   width: 100%;
   margin-top: 6px;
-  color: var(--danger);
+  color: var(--danger-ink);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
@@ -2445,11 +2449,11 @@ input, select, textarea { font-family: inherit; }
 ========================================= */
 
 .profile-logout {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .profile-logout:hover {
-  color: var(--danger);
+  color: var(--danger-ink);
   background: rgba(220, 38, 38, 0.08);
 }
 
@@ -2945,7 +2949,7 @@ input, select, textarea { font-family: inherit; }
 
 .password-strength-header strong { font-size: 11.5px; font-weight: 700; }
 
-.strength-weak { color: var(--danger); }
+.strength-weak { color: var(--danger-ink); }
 .strength-medium { color: var(--warning); }
 .strength-strong { color: var(--success); }
 
@@ -3143,7 +3147,7 @@ input, select, textarea { font-family: inherit; }
 .settings-logout-btn:hover {
   border-color: var(--danger);
   background: var(--danger-soft);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 /* Danger zone */
@@ -3168,7 +3172,7 @@ input, select, textarea { font-family: inherit; }
   border-radius: 10px;
   background: var(--surface);
   border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border));
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .danger-zone-content { flex: 1; min-width: 0; }
@@ -3195,7 +3199,7 @@ input, select, textarea { font-family: inherit; }
   border: 1px solid var(--danger);
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--danger);
+  color: var(--danger-ink);
   font-size: 13px;
   font-weight: 650;
   transition: background 0.15s ease, color 0.15s ease;
@@ -4053,7 +4057,7 @@ input, select, textarea { font-family: inherit; }
 
 .hero-input-icon-btn.is-recording {
   background: var(--danger-soft);
-  color: var(--danger);
+  color: var(--danger-ink);
   border-color: var(--danger);
 }
 
@@ -4866,13 +4870,13 @@ textarea:focus-visible,
 .track-sla-due_soon .track-sla-fill { background: var(--warning); }
 
 .track-sla-at_risk .track-sla-state,
-.track-sla-breached .track-sla-state { color: var(--danger); }
+.track-sla-breached .track-sla-state { color: var(--danger-ink); }
 .track-sla-at_risk .track-sla-fill,
 .track-sla-breached .track-sla-fill { background: var(--danger); }
 
 .track-sla-met .track-sla-state { color: var(--success); }
 .track-sla-met .track-sla-fill { background: var(--success); }
-.track-sla-missed .track-sla-state { color: var(--danger); }
+.track-sla-missed .track-sla-state { color: var(--danger-ink); }
 .track-sla-missed .track-sla-fill { background: var(--priority-medium); }
 .track-sla-unknown .track-sla-state { color: var(--text-muted); }
 .track-sla-unknown .track-sla-fill { background: var(--border-strong); }
@@ -4887,7 +4891,7 @@ textarea:focus-visible,
 .timeline-step-blocked .timeline-step-dot {
   border-color: var(--danger);
   background: var(--danger-soft);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .timeline-step-blocked .timeline-step-label { color: var(--text-muted); }
@@ -5128,7 +5132,7 @@ textarea:focus-visible,
 .diagnosis-state { border: none; background: transparent; box-shadow: none; padding: 0; }
 
 .diagnosis-blocking { border-left-color: var(--danger); }
-.diagnosis-blocking .diagnosis-icon { background: var(--danger-soft); color: var(--danger); }
+.diagnosis-blocking .diagnosis-icon { background: var(--danger-soft); color: var(--danger-ink); }
 .diagnosis-degraded { border-left-color: var(--warning); }
 .diagnosis-degraded .diagnosis-icon { background: var(--warning-soft); color: var(--warning); }
 .diagnosis-minor { border-left-color: var(--info); }
@@ -5290,7 +5294,7 @@ textarea:focus-visible,
   padding: 10px 12px;
   border-radius: var(--radius-sm);
   background: var(--danger-soft);
-  color: var(--danger);
+  color: var(--danger-ink);
   font-size: 12.5px;
   line-height: 1.5;
   font-weight: 600;
@@ -5452,7 +5456,7 @@ textarea:focus-visible,
   word-break: break-all;
 }
 
-.errdash-occurrence-failed { font-size: 12.5px; color: var(--danger); padding: 8px 0; }
+.errdash-occurrence-failed { font-size: 12.5px; color: var(--danger-ink); padding: 8px 0; }
 
 .errdash-privacy {
   font-size: 11.5px;
@@ -5879,7 +5883,7 @@ textarea:focus-visible,
   display: flex; align-items: center; justify-content: center;
   background: var(--warning-soft); color: var(--warning);
 }
-.perm-blocked .perm-denied-icon-wrap { background: var(--danger-soft); color: var(--danger); }
+.perm-blocked .perm-denied-icon-wrap { background: var(--danger-soft); color: var(--danger-ink); }
 .perm-denied-head-text { min-width: 0; flex: 1; }
 .perm-denied-what { font-size: 14.5px; font-weight: 700; letter-spacing: -0.2px; color: var(--text); margin-bottom: 4px; }
 .perm-denied-fix { font-size: 12.5px; line-height: 1.55; color: var(--text-muted); margin: 0; }
@@ -5910,7 +5914,7 @@ textarea:focus-visible,
   font-size: 12.5px; color: var(--text-muted);
 }
 .perm-denied-inline .perm-denied-icon { color: var(--warning); flex-shrink: 0; }
-.perm-denied-inline.perm-blocked .perm-denied-icon { color: var(--danger); }
+.perm-denied-inline.perm-blocked .perm-denied-icon { color: var(--danger-ink); }
 .perm-denied-inline .perm-denied-text { min-width: 0; flex: 1 1 200px; }
 .perm-denied-inline .perm-denied-fix { color: var(--text-faint); }
 .perm-denied-inline .perm-steps { flex-basis: 100%; }
@@ -5998,7 +6002,7 @@ textarea:focus-visible,
 }
 
 .perm-status-ok { background: var(--success-soft); color: var(--success); }
-.perm-status-bad { background: var(--danger-soft); color: var(--danger); }
+.perm-status-bad { background: var(--danger-soft); color: var(--danger-ink); }
 .perm-status-info { background: var(--info-soft); color: var(--info); }
 
 .perm-row-actions {
@@ -6201,3 +6205,13 @@ textarea:focus-visible,
   background-color: color-mix(in srgb, var(--navy) 68%, transparent);
   backdrop-filter: blur(7px) saturate(120%);
 }
+
+/* ---------- Third-party paint ----------
+   Both of these arrive from outside the token system and assume a light page.
+   Buttons the app never gives a background (the .tab strip) fall back to the
+   UA's ButtonFace, which color-scheme: dark renders as a grey slab. */
+.tab { background: transparent; }
+
+/* Recharts copies each series colour into its legend label, so the text
+   inherits the fill rather than the theme's ink. Markers keep the colour. */
+.recharts-legend-item-text { color: var(--text-muted) !important; }

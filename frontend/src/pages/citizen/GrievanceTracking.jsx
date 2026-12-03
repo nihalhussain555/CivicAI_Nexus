@@ -222,7 +222,7 @@ const GrievanceTracking = () => {
       {override && (
         <section className={`card ${override.state === "REJECTED" ? "card-danger" : "card-warning"}`}>
           <div className="card-head">
-            <ShieldAlert size={15} color="var(--danger)" />
+            <ShieldAlert size={15} color="var(--danger-ink)" />
             <strong>{toDisplayText(override.label)}</strong>
           </div>
           <p className="prose-sm">
@@ -445,7 +445,7 @@ const GrievanceTracking = () => {
       {flag.flagged && (
         <section className="card card-danger">
           <div className="card-head">
-            <ShieldAlert size={15} color="var(--danger)" />
+            <ShieldAlert size={15} color="var(--danger-ink)" />
             <strong>Marked as false or misleading</strong>
           </div>
           <p className="prose-sm">{toDisplayText(flag.reason, "A reviewing officer could not confirm this report.")}</p>

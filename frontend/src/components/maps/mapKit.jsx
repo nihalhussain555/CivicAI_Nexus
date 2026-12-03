@@ -198,7 +198,7 @@ export const clusterPoints = (points, zoom, cellSize = 64) => {
 const clusterIcon = (count, worstColor) =>
   L.divIcon({
     className: "",
-    html: `<div class="map-cluster" style="width:100%;height:100%;background:${worstColor}">${count}</div>`,
+    html: `<div class="map-cluster" style="width:100%;height:100%;background:${worstColor};color:var(--dot-ink)">${count}</div>`,
     iconSize: [34, 34],
     iconAnchor: [17, 17],
   });
@@ -353,7 +353,7 @@ const MarkerPopup = ({ grievance, basePath, now }) => (
       {grievance.district ? ` · ${grievance.district}` : ""}
     </div>
     {isOverdue(grievance, now) && (
-      <div style={{ fontSize: 11.5, color: "var(--danger)", fontWeight: 700 }}>Past its SLA deadline</div>
+      <div style={{ fontSize: 11.5, color: "var(--danger-ink)", fontWeight: 700 }}>Past its SLA deadline</div>
     )}
     {grievance.flagged_invalid && (
       <div style={{ fontSize: 11.5, color: "var(--text-faint)" }}>Flagged as false/misleading</div>

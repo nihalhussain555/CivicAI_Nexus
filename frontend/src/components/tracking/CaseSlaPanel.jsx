@@ -148,7 +148,7 @@ const CaseSlaPanel = ({ grievanceId, isStaff }) => {
         )}
         {sla.breached_at && (
           <div className="kv-row">
-            <span>Breached at</span><strong style={{ color: "var(--danger)" }}>{formatDateTime(sla.breached_at)}</strong>
+            <span>Breached at</span><strong style={{ color: "var(--danger-ink)" }}>{formatDateTime(sla.breached_at)}</strong>
           </div>
         )}
         {!sla.clock_running && sla.outcome && (

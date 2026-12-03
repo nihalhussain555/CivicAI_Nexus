@@ -38,7 +38,7 @@ const AIInsights = () => {
         </div>
       </div>
 
-      <div className="section-title"><AlertTriangle size={14} style={{ verticalAlign: "-2px", marginRight: 6, color: "var(--danger)" }} />High-risk community incidents</div>
+      <div className="section-title"><AlertTriangle size={14} style={{ verticalAlign: "-2px", marginRight: 6, color: "var(--danger-ink)" }} />High-risk community incidents</div>
       {highRiskIncidents.length === 0 ? (
         <p style={{ fontSize: 13, color: "var(--text-muted)" }}>No high-risk incidents detected right now.</p>
       ) : (

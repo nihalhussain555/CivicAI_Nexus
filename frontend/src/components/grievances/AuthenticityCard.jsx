@@ -15,7 +15,7 @@ import { SIGNAL_LABELS } from "../../utils/constants";
 const VERDICTS = {
   LIKELY_GENUINE: { label: "Likely genuine", icon: ShieldCheck, color: "var(--priority-low)", bg: "var(--success-soft)" },
   NEEDS_REVIEW: { label: "Needs a closer look", icon: ShieldQuestion, color: "var(--warning)", bg: "var(--warning-soft)" },
-  LIKELY_FAKE: { label: "Likely fake or spam", icon: ShieldAlert, color: "var(--danger)", bg: "var(--danger-soft)" },
+  LIKELY_FAKE: { label: "Likely fake or spam", icon: ShieldAlert, color: "var(--danger-ink)", bg: "var(--danger-soft)" },
 };
 
 // Three independent little readouts on one line each — kept separate from the

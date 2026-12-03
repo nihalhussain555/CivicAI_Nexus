@@ -458,7 +458,7 @@ const GrievanceDetail = () => {
           {isOwnerCitizen && grievance.flagged_invalid && (
             <div className="card card-danger">
               <div className="card-head">
-                <ShieldAlert size={15} color="var(--danger)" />
+                <ShieldAlert size={15} color="var(--danger-ink)" />
                 <strong>Marked as false or misleading</strong>
                 {appealPending
                   ? <span className="badge badge-medium">Appeal pending</span>
@@ -493,7 +493,7 @@ const GrievanceDetail = () => {
           {grievance.rejection_reason && (
             <div className="card card-danger">
               <div className="card-head">
-                <Ban size={15} color="var(--danger)" />
+                <Ban size={15} color="var(--danger-ink)" />
                 <strong>Rejected — the department will not action this</strong>
               </div>
               <p className="prose">{grievance.rejection_reason}</p>

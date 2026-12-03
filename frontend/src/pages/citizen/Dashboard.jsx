@@ -153,7 +153,7 @@ const Dashboard = () => {
       </div>
       <div
         className="dashboard-hero-subtitle"
-        style={voiceError ? { color: "var(--danger)" } : undefined}
+        style={voiceError ? { color: "var(--danger-ink)" } : undefined}
       >
         {/* The hint line doubles as the dictation failure: the mic button is
             right below it, so the fix belongs next to the thing to press. */}
