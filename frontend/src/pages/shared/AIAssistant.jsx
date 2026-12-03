@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Bot, Send, Sparkles, Plus, MessageSquare, Trash2, History, X, AlertCircle, RefreshCw } from "lucide-react";
+import { Bot, Send, Sparkles, Plus, MessageSquare, Trash2, History, X, AlertCircle, RefreshCw, FilePlus, Clock, RotateCcw } from "lucide-react";
 import { chatWithAssistant, listChatSessions, getChatSession, deleteChatSession, } from "../../services/aiService";
 import { uploadsBaseUrl } from "../../services/api";
 import { useAuth } from "../../hooks/useAuth";
@@ -302,6 +302,14 @@ const ROLE_CONTENT = {
       "What happens if I'm not happy with the resolution?",
       "How does AI decide the priority of my report?",
     ],
+    // One hint per suggestion: the cards say what an answer would cover, so a
+    // citizen who cannot phrase the question still has something to press.
+    hints: [
+      "Step-by-step filing with photos, voice and a pinned location",
+      "Turnaround targets and what moves them",
+      "Reopen a ticket and send it back up the ladder",
+      "What the model weighs before it ranks your case",
+    ],
   },
   officer: {
     title: "CivicAi",
@@ -312,6 +320,12 @@ const ROLE_CONTENT = {
       "How is priority calculated?",
       "What happens when a citizen reopens a case?",
       "How are community incidents detected?",
+    ],
+    hints: [
+      "Which department receives a case, and on what grounds",
+      "The signals behind every priority score",
+      "What a reopen does to your queue and its clock",
+      "When nearby reports become one incident",
     ],
   },
   admin: {
@@ -324,8 +338,18 @@ const ROLE_CONTENT = {
       "How is department performance measured?",
       "How does the AI Copilot support officers?",
     ],
+    hints: [
+      "How a breach is flagged before it is overdue",
+      "The density and category rules behind a threshold",
+      "Resolution rate, SLA health and backlog pressure",
+      "Where the Copilot assists an officer's day",
+    ],
   },
 };
+
+/* Decorative, and paired with each role's suggestions by position. */
+const SUGGEST_ICONS = [FilePlus, Clock, RotateCcw, Sparkles];
+const ROLE_LABEL = { citizen: "Citizen", officer: "Officer", admin: "Admin" };
 
 const AIAssistant = () => {
   const { user } = useAuth();
@@ -468,6 +492,10 @@ const AIAssistant = () => {
     return postTurn(message, voice, true);
   };
 
+  // The thread always opens on the greeting, so one message means nothing has
+  // been asked yet — and a turn in flight counts as an asked question.
+  const isEmpty = messages.length === 1 && !loading;
+
   return (
     <div className="ai-assistant-shell">
       {/* Backdrop shown behind the history drawer on mobile */}
@@ -495,6 +523,7 @@ const AIAssistant = () => {
             <X size={16} />
           </button>
         </div>
+        {sessions.length > 0 && <div className="ai-history-label">Recent</div>}
         <div style={{ flex: 1, overflowY: "auto", padding: 8 }}>
           {sessionsError && (
             <div className="ai-history-error">
@@ -568,72 +597,114 @@ const AIAssistant = () => {
           </div>
         </div>
 
-        <div className="card" style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, marginBottom: 14 }}>
-          {messages.map((m, i) => (
-            <div key={i} className={`message ${m.role === "user" ? "user-message" : "ai-message"}`}>
-              {m.kind === "error" ? (
-                <DiagnosticCard
-                  variant="inline"
-                  diagnosis={m.diagnosis}
-                  onRetry={m.retry}
-                  retryLabel="Ask again"
-                />
-              ) : (
-              <ChatMessage
-                text={m.text}
-                language={m.language && (m.role === "user" || m.code !== "en") ? m.language : null}
-                code={m.code}
-              >
-                {m.role === "assistant" ? (
-                  <>
-                    <ListenButton text={m.text} locale={`${m.code || "en"}-IN`} autoPlay={m.autoSpeak} />
-                    {m.grievanceId && (
-                      <Link to={`/citizen/grievances/${m.grievanceId}`} style={{ color: "var(--accent-ink)", fontWeight: 600 }}>
-                        View {m.grievanceId}
-                      </Link>
-                    )}
-                  </>
-                ) : (
-                  m.audioUrl && <audio controls preload="none" src={`${uploadsBaseUrl}${m.audioUrl}`} />
-                )}
-              </ChatMessage>
-              )}
+        {isEmpty ? (
+          /* Before the first question there is nothing to read, so the page
+             answers "what can I ask?" instead of showing an empty box: the
+             greeting becomes the heading's own line, and the four prompts the
+             chip row would have used become cards that also say what each
+             answer covers. */
+          <div className="ai-intro">
+            <h2 className="ai-hello">Hello, {ROLE_LABEL[user?.role] || "there"}</h2>
+            <p className="ai-intro-lead">{content.greeting}</p>
+            <ListenButton text={content.greeting} />
+            <div className="ai-suggest-grid">
+              {content.suggestions.map((s, i) => {
+                const Icon = SUGGEST_ICONS[i % SUGGEST_ICONS.length];
+                return (
+                  <button type="button" key={s} className="ai-suggest-card" onClick={() => send(s)}>
+                    <span className="ai-suggest-icon"><Icon size={15} /></span>
+                    <span>
+                      <span className="ai-suggest-q">{s}</span>
+                      <span className="ai-suggest-hint">{content.hints[i]}</span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          ))}
-          {loading && <div className="message ai-message"><AIThinkingLoader small /></div>}
-          <div ref={endRef} />
-        </div>
+          </div>
+        ) : (
+          <div className="card" style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, marginBottom: 14 }}>
+            {messages.map((m, i) => (
+              <div key={i} className={`message ${m.role === "user" ? "user-message" : "ai-message"}`}>
+                {m.kind === "error" ? (
+                  <DiagnosticCard
+                    variant="inline"
+                    diagnosis={m.diagnosis}
+                    onRetry={m.retry}
+                    retryLabel="Ask again"
+                  />
+                ) : (
+                <ChatMessage
+                  text={m.text}
+                  language={m.language && (m.role === "user" || m.code !== "en") ? m.language : null}
+                  code={m.code}
+                >
+                  {m.role === "assistant" ? (
+                    <>
+                      <ListenButton text={m.text} locale={`${m.code || "en"}-IN`} autoPlay={m.autoSpeak} />
+                      {m.grievanceId && (
+                        <Link to={`/citizen/grievances/${m.grievanceId}`} style={{ color: "var(--accent-ink)", fontWeight: 600 }}>
+                          View {m.grievanceId}
+                        </Link>
+                      )}
+                    </>
+                  ) : (
+                    m.audioUrl && <audio controls preload="none" src={`${uploadsBaseUrl}${m.audioUrl}`} />
+                  )}
+                </ChatMessage>
+                )}
+              </div>
+            ))}
+            {loading && <div className="message ai-message"><AIThinkingLoader small /></div>}
+            <div ref={endRef} />
+          </div>
+        )}
 
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
-          {awaitingConfirm ? (
-            <>
-              <button className="badge badge-success suggestion-chip" style={{ cursor: "pointer", border: "none" }}
-                      onClick={() => send("Yes, file it")}>
-                Yes, file it
-              </button>
-              <button className="badge badge-neutral suggestion-chip" style={{ cursor: "pointer", border: "none" }}
-                      onClick={() => send("No, cancel it")}>
-                No, don&apos;t file it
-              </button>
-            </>
-          ) : (
-            content.suggestions.map((s) => (
-              <button key={s} className="badge badge-neutral suggestion-chip" style={{ cursor: "pointer", border: "none" }} onClick={() => send(s)}>
-                <Sparkles size={11} /> {s}
-              </button>
-            ))
-          )}
-        </div>
+        {/* The intro owns the prompts while it is on screen; from the first
+            answer onwards they go back to being chips under the thread. */}
+        {!isEmpty && (
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+            {awaitingConfirm ? (
+              <>
+                <button className="badge badge-success suggestion-chip" style={{ cursor: "pointer", border: "none" }}
+                        onClick={() => send("Yes, file it")}>
+                  Yes, file it
+                </button>
+                <button className="badge badge-neutral suggestion-chip" style={{ cursor: "pointer", border: "none" }}
+                        onClick={() => send("No, cancel it")}>
+                  No, don&apos;t file it
+                </button>
+              </>
+            ) : (
+              content.suggestions.map((s) => (
+                <button key={s} className="badge badge-neutral suggestion-chip" style={{ cursor: "pointer", border: "none" }} onClick={() => send(s)}>
+                  <Sparkles size={11} /> {s}
+                </button>
+              ))
+            )}
+          </div>
+        )}
 
-        <form className="composer-row" onSubmit={(e) => { e.preventDefault(); send(); }}>
+        {/* One box for the whole composer: the question, the microphone that
+            can replace it, and the send control. The voice review card lands in
+            the same footprint, so a citizen who spoke never loses the box they
+            are typing into. */}
+        <form className="ai-composer" onSubmit={(e) => { e.preventDefault(); send(); }}>
           <input className="input" value={input} onChange={(e) => setInput(e.target.value)}
-                 placeholder="Ask the CivicAI assistant — or tap the microphone and speak" />
-          <button type="submit" className="btn btn-primary" disabled={loading}><Send size={15} /></button>
+                 placeholder="Ask CivicAI — or tap the microphone and speak" />
+          <div className="ai-composer-bar">
+            <div className="ai-composer-voice">
+              <VoiceCapture onAccept={(voice) => send(null, voice)} disabled={loading} />
+            </div>
+            <button type="submit" className="ai-send-btn" disabled={loading} aria-label="Send message">
+              <Send size={16} />
+            </button>
+          </div>
         </form>
 
-        <div style={{ marginTop: 10 }}>
-          <VoiceCapture onAccept={(voice) => send(null, voice)} disabled={loading} />
-        </div>
+        <p className="ai-composer-note">
+          CivicAI Nexus routes civic grievances automatically. Verify ticket IDs in your dashboard.
+        </p>
       </div>
     </div>
   );
