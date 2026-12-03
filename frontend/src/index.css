@@ -3997,6 +3997,10 @@ input, select, textarea { font-family: inherit; }
   color: var(--text-faint);
 }
 
+/* The faintest grey clears AA on the dark glass but lands at 4.28:1 on the
+   light one, and this line is the smallest text on the page. */
+[data-theme="light"] .ai-composer-note { color: var(--text-muted); }
+
 .ai-history-label {
   padding: 12px 14px 2px;
   font-size: 10.5px;
