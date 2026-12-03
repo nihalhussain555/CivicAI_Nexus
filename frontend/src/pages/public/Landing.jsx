@@ -11,43 +11,52 @@ function Landing() {
     <div>
       <PublicNavbar />
 
-      <section className="hero">
-        <div className="hero-content">
-          <span className="badge-pill">
-            <Sparkles size={13} /> AI-powered civic grievance resolution
-          </span>
-          <h1>
-            Report it once. <span>AI takes it from there.</span>
-          </h1>
-          <p>
-            CivicAI Nexus understands, prioritizes, and routes every citizen report automatically —
-            from a pothole to a waterlogging crisis affecting an entire neighborhood — and tracks it
-            until you confirm it's actually fixed.
-          </p>
-          <div className="hero-buttons">
-            <Link to="/register" className="primary-button">
-              Report an issue <ArrowRight size={16} />
-            </Link>
-            <Link to="/how-it-works" className="secondary-button">
-              See how it works
-            </Link>
-          </div>
+      <section className="hero-stage">
+        <div className="hero-pins" aria-hidden="true">
+          <span className="hero-pin hero-pin-1"><Mic size={13} /> Voice + photo reports</span>
+          <span className="hero-pin hero-pin-flip hero-pin-2"><MapPin size={13} /> Live city map</span>
+          <span className="hero-pin hero-pin-down hero-pin-3"><Languages size={13} /> Tamil · Hindi · English</span>
+          <span className="hero-pin hero-pin-flip hero-pin-down hero-pin-4"><BarChart3 size={13} /> SLA countdown</span>
         </div>
 
-        <div className="hero-card">
-          <div className="ai-header">
-            <div className="ai-icon"><Bot size={20} /></div>
-            <div>
-              <strong>AI Analysis</strong>
-              <small>Live preview, before you submit</small>
+        <div className="hero">
+          <div className="hero-content">
+            <span className="badge-pill">
+              <Sparkles size={13} /> AI-powered civic grievance resolution
+            </span>
+            <h1>
+              Report it once. <span>AI takes it from there.</span>
+            </h1>
+            <p>
+              CivicAI Nexus understands, prioritizes, and routes every citizen report automatically —
+              from a pothole to a waterlogging crisis affecting an entire neighborhood — and tracks it
+              until you confirm it's actually fixed.
+            </p>
+            <div className="hero-buttons">
+              <Link to="/register" className="primary-button">
+                Report an issue <ArrowRight size={16} />
+              </Link>
+              <Link to="/how-it-works" className="secondary-button">
+                See how it works
+              </Link>
             </div>
           </div>
-          <div className="message user-message">
-            "Garbage hasn't been collected on Anna Nagar 4th Avenue for a week."
-          </div>
-          <div className="message ai-message">
-            Classified as <strong>Waste · High priority</strong>. Routed to Sanitation Department.
-            3 similar reports nearby — possible community incident. Estimated resolution: 36h.
+  
+          <div className="hero-card">
+            <div className="ai-header">
+              <div className="ai-icon"><Bot size={20} /></div>
+              <div>
+                <strong>AI Analysis</strong>
+                <small>Live preview, before you submit</small>
+              </div>
+            </div>
+            <div className="message user-message">
+              "Garbage hasn't been collected on Anna Nagar 4th Avenue for a week."
+            </div>
+            <div className="message ai-message">
+              Classified as <strong>Waste · High priority</strong>. Routed to Sanitation Department.
+              3 similar reports nearby — possible community incident. Estimated resolution: 36h.
+            </div>
           </div>
         </div>
       </section>

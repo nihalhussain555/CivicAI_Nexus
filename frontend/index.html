@@ -12,6 +12,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#080B1A" />
 
+    <!-- Both backdrop scenes are painted from CSS, so nothing in the markup
+         tells the browser to fetch them. Without these the skyline arrives a
+         frame after first paint and the glass panels flash flat. The hero
+         scene is only used on /, so it is marked low priority. -->
+    <link rel="preload" as="image" type="image/webp" href="/images/city-canvas.webp" />
+    <link rel="preload" as="image" type="image/webp" href="/images/city-hero.webp" fetchpriority="low" />
+
     
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

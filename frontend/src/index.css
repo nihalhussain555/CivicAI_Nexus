@@ -124,6 +124,16 @@
   --ambient-3: rgba(168, 85, 247, 0.07);
   --ambient-4: rgba(124, 58, 237, 0.05);
 
+  /* Backdrop canvas — see .landing::before. The scene is a night photograph:
+     behind white glass it stops reading as depth and starts reading as a
+     smudge, so the light variant keeps the ambient field and drops the
+     photograph entirely. `none, none` paints nothing at all. */
+  --canvas-image: none;
+  --canvas-scrim: none;
+  --canvas-scrim-app: none;
+  --canvas-hero: none;
+  --canvas-hero-scrim: none;
+
   font-family: var(--font-sans);
   color: var(--text);
   background: var(--bg);
@@ -212,6 +222,30 @@
   --ambient-3: rgba(168, 85, 247, 0.13);
   --ambient-4: rgba(99, 102, 241, 0.10);
 
+  /* Backdrop canvas, dark. Both photographs are pre-darkened to 55% inside
+     the asset itself, which is what lets the scrim stay this light: a curve
+     baked into pixels costs nothing per frame, while the same reduction done
+     with alpha would have to be re-composited behind every blurred panel.
+     The hero ramp runs at 115deg rather than straight down because the copy
+     lives in the left column — the diagonal keeps the text side dark and lets
+     the city glow through on the right, where only the floating card sits. */
+  --canvas-image: url("/images/city-canvas.webp");
+  --canvas-scrim: linear-gradient(180deg,
+      rgba(8, 11, 26, 0.95) 0%,
+      rgba(8, 11, 26, 0.86) 45%,
+      rgba(8, 11, 26, 0.80) 100%);
+  --canvas-scrim-app: linear-gradient(180deg,
+      rgba(8, 11, 26, 0.97) 0%,
+      rgba(8, 11, 26, 0.94) 55%,
+      rgba(8, 11, 26, 0.88) 100%);
+  --canvas-hero: url("/images/city-hero.webp");
+  --canvas-hero-scrim: linear-gradient(115deg,
+      rgba(8, 11, 26, 0.93) 0%,
+      rgba(8, 11, 26, 0.88) 35%,
+      rgba(8, 11, 26, 0.62) 62%,
+      rgba(8, 11, 26, 0.84) 88%,
+      var(--bg) 100%);
+
   color-scheme: dark;
 }
 
@@ -248,6 +282,36 @@ body::before {
     radial-gradient(760px 460px at 94% 4%, var(--ambient-2), transparent 60%),
     radial-gradient(900px 620px at 72% 100%, var(--ambient-3), transparent 64%),
     radial-gradient(620px 420px at 24% 88%, var(--ambient-4), transparent 62%);
+}
+
+/* The place itself: one fixed photograph under every page. It hangs off the
+   three layout roots rather than off <body> so each context can carry its own
+   strength — a marketing hero wants the scene, a queue table does not.
+   z-index:-3 puts it under the ambient field, so the glows read as light in the
+   air above the city instead of as a film over it. Anchored to the foot of the
+   viewport, which keeps the towers as a horizon and leaves clean sky behind
+   every headline; the scrim rides in the same layer, in front of the photo,
+   and its alpha is the only strength knob. Nothing scrolls it away on
+   purpose — a backdrop that moves with the page stops reading as depth the
+   moment it does. */
+.landing::before,
+.app-shell::before,
+.auth-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background-image: var(--canvas-scrim), var(--canvas-image);
+  background-repeat: no-repeat;
+  background-position: center bottom, center bottom;
+  background-size: cover, cover;
+}
+
+/* Work surfaces hold the scene at roughly a third of its landing strength: a
+   priority badge or an axis label must never compete with a skyline. */
+.app-shell::before {
+  background-image: var(--canvas-scrim-app), var(--canvas-image);
 }
 
 ::selection {
@@ -1590,6 +1654,96 @@ input, select, textarea { font-family: inherit; }
   height: 1px;
   background: var(--border);
   margin: 6px 0;
+}
+
+/* The hero carries its own scene — the aerial view, at full strength — inside
+   a band that fades to the page colour at its foot, so the fixed skyline under
+   the rest of the site takes over without a seam. z-index:-2 keeps the band
+   above the global canvas but below the ambient glow, which is what makes the
+   glow read as light over the city rather than as a film on top of it. */
+.hero-stage {
+  position: relative;
+}
+
+.hero-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: var(--canvas-hero-scrim), var(--canvas-hero);
+  background-repeat: no-repeat;
+  background-position: center bottom, center bottom;
+  background-size: cover, cover;
+}
+
+/* Annotation chips: the scene is labelled the way a map is, with a short
+   leader line and a node. Everything here is decorative and aria-hidden —
+   the same facts are already in the feature grid below. */
+.hero-pin {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-pin svg { color: var(--accent-ink); flex-shrink: 0; }
+
+/* Leader lines point away from the copy, into the hero's own 100px padding
+   bands. A line that pointed inward would land on the headline or on the
+   floating card depending on viewport width, and neither reads as an
+   annotation — it reads as a defect. */
+.hero-pin::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 24px;
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(0deg, var(--border-strong), transparent);
+}
+
+.hero-pin::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 26px);
+  left: 21px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.hero-pin-flip::after { left: auto; right: 24px; }
+.hero-pin-flip::before { left: auto; right: 21px; }
+
+/* Bottom chips mirror the whole thing downward. */
+.hero-pin-down::after { top: 100%; bottom: auto; background: linear-gradient(180deg, var(--border-strong), transparent); }
+.hero-pin-down::before { top: calc(100% + 26px); bottom: auto; }
+
+/* Offsets are px against the padding bands, not % against a box whose height
+   is set by the copy: at 4.5% of a short hero these would sit on the badge. */
+.hero-pin-1 { top: 44px; left: 42%; }
+.hero-pin-2 { top: 50px; right: 6%; }
+.hero-pin-3 { bottom: 40px; left: 12%; }
+.hero-pin-4 { bottom: 46px; right: 14%; }
+
+/* Below this the two hero columns leave no gutter for a chip to sit in
+   without landing on the headline, and the band is short enough that the
+   leader lines would cross the copy. */
+@media (max-width: 1180px) {
+  .hero-pin { display: none; }
 }
 
 .hero {
@@ -6120,6 +6274,7 @@ textarea:focus-visible,
 .role-card,
 .step,
 .hero-card,
+.hero-pin,
 .legal-content,
 .settings-profile-card,
 .settings-info-card,
