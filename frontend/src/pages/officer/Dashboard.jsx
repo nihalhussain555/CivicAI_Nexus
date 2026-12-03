@@ -45,7 +45,7 @@ const Dashboard = () => {
 
       <div className="section-title" style={{ display: "flex", justifyContent: "space-between" }}>
         <span>Priority queue</span>
-        <Link to="/officer/grievances" style={{ color: "var(--accent)", fontSize: 13, fontWeight: 600, display: "flex", alignItems: "center", gap: 4 }}>
+        <Link to="/officer/grievances" style={{ color: "var(--accent-ink)", fontSize: 13, fontWeight: 600, display: "flex", alignItems: "center", gap: 4 }}>
           View all <ArrowRight size={13} />
         </Link>
       </div>

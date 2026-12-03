@@ -16,7 +16,7 @@ const AIInsights = () => {
   return (
     <div>
       <div className="page-header">
-        <div><h1><Sparkles size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "var(--accent)" }} />AI Insights</h1>
+        <div><h1><Sparkles size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "var(--accent-ink)" }} />AI Insights</h1>
           <p>Predictive signals across the platform. All figures are AI-generated estimates.</p></div>
       </div>
 

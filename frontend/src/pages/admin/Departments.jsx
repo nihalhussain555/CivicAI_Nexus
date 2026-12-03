@@ -190,7 +190,7 @@ const Departments = () => {
                       <Building2
                         size={16}
                         color={
-                          "var(--accent)"
+                          "var(--accent-ink)"
                         }
                       />
 

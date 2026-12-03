@@ -112,7 +112,7 @@ const VoiceCapture = ({ onAccept, language = "Auto", disabled = false }) => {
       const { width, height } = canvas;
       ctx.clearRect(0, 0, width, height);
       ctx.lineWidth = 2;
-      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#315efb";
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#8b5cf6";
       ctx.beginPath();
       const step = width / data.length;
       for (let i = 0; i < data.length; i += 1) {

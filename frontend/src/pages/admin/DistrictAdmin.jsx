@@ -431,7 +431,7 @@ const DistrictAdmin = () => {
           >
             <MapPin
               size={18}
-              color="var(--accent)"
+              color="var(--accent-ink)"
             />
 
             <span
@@ -439,7 +439,7 @@ const DistrictAdmin = () => {
                 fontSize: 12,
                 fontWeight: 700,
                 color:
-                  "var(--accent)",
+                  "var(--accent-ink)",
               }}
             >
               DISTRICT ADMINISTRATION
@@ -744,7 +744,7 @@ const DistrictAdmin = () => {
 
           <UserCheck
             size={20}
-            color="var(--accent)"
+            color="var(--accent-ink)"
           />
 
           <div>
@@ -984,7 +984,7 @@ const DistrictAdmin = () => {
                       background:
                         "var(--accent-soft)",
                       color:
-                        "var(--accent)",
+                        "var(--accent-soft-text)",
                       fontWeight: 800,
                     }}
                   >

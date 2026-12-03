@@ -105,7 +105,7 @@ const AuthenticityCard = ({ authenticity, integrity, canTriage = false, onDecisi
       {ai && (
         <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--border)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
-            <Sparkles size={13} color="var(--accent)" />
+            <Sparkles size={13} color="var(--accent-ink)" />
             <strong style={{ fontSize: 12.5 }}>Separate AI read</strong>
             <span className="badge badge-neutral">{ai.verdict || "—"}</span>
             {typeof ai.score === "number" && <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{ai.score}/100</span>}

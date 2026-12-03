@@ -207,7 +207,60 @@ const clusterIcon = (count, worstColor) =>
  * Colour modes
  * ------------------------------------------------------------------ */
 
-const PRIORITY_COLOR = { LOW: "#15803d", MEDIUM: "#b45309", HIGH: "#c2410c", CRITICAL: "#d92d20" };
+/* Marker fills must be real colour strings: react-leaflet hands them to
+   Leaflet, which writes them into SVG presentation attributes where var()
+   never resolves. So the palette is read out of the live theme instead of
+   being repeated here as literals, and the cache is dropped whenever
+   data-theme changes — a theme switch mid-session recolours the map rather
+   than leaving it wearing the palette it loaded with. The fallbacks cover
+   the first paint, before the stylesheet has been applied. */
+
+const PALETTE_TOKENS = {
+  accent: "--accent",
+  success: "--success",
+  warning: "--warning",
+  danger: "--danger",
+  info: "--info",
+  muted: "--text-faint",
+  low: "--priority-low",
+  medium: "--priority-medium",
+  high: "--priority-high",
+  critical: "--priority-critical",
+};
+
+const PALETTE_FALLBACK = {
+  accent: "#8b5cf6",
+  success: "#22c55e",
+  warning: "#f59e0b",
+  danger: "#ef4444",
+  info: "#22d3ee",
+  muted: "#7c86a6",
+  low: "#4ade80",
+  medium: "#fbbf24",
+  high: "#fb923c",
+  critical: "#f87171",
+};
+
+let paletteCache = null;
+
+const palette = () => {
+  if (!paletteCache) {
+    const styles = getComputedStyle(document.documentElement);
+    paletteCache = Object.fromEntries(
+      Object.entries(PALETTE_TOKENS).map(([key, token]) => [
+        key,
+        styles.getPropertyValue(token).trim() || PALETTE_FALLBACK[key],
+      ])
+    );
+  }
+  return paletteCache;
+};
+
+if (typeof MutationObserver !== "undefined") {
+  new MutationObserver(() => {
+    paletteCache = null;
+  }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+}
 
 const STATUS_GROUP = {
   SUBMITTED: "new", AI_ANALYZED: "new", DEPARTMENT_ASSIGNED: "new", REOPENED: "new",
@@ -216,33 +269,33 @@ const STATUS_GROUP = {
   CLOSED: "closed", WITHDRAWN: "hidden",
 };
 
-const GROUP_COLOR = { new: "#315efb", active: "#0e7490", verifying: "#b45309", closed: "#15803d", hidden: "#8a94a8" };
-
+/* Legend swatches are plain inline styles, so they can read the tokens
+   directly and stay live without any of the caching above. */
 export const COLOR_MODES = {
   priority: {
     label: "Priority",
     legend: [
-      { label: "Low", color: PRIORITY_COLOR.LOW },
-      { label: "Medium", color: PRIORITY_COLOR.MEDIUM },
-      { label: "High", color: PRIORITY_COLOR.HIGH },
-      { label: "Critical", color: PRIORITY_COLOR.CRITICAL },
+      { label: "Low", color: "var(--priority-low)" },
+      { label: "Medium", color: "var(--priority-medium)" },
+      { label: "High", color: "var(--priority-high)" },
+      { label: "Critical", color: "var(--priority-critical)" },
     ],
   },
   status: {
     label: "Stage",
     legend: [
-      { label: "Awaiting a first response", color: GROUP_COLOR.new },
-      { label: "Being worked", color: GROUP_COLOR.active },
-      { label: "Awaiting your verification", color: GROUP_COLOR.verifying },
-      { label: "Closed", color: GROUP_COLOR.closed },
+      { label: "Awaiting a first response", color: "var(--accent)" },
+      { label: "Being worked", color: "var(--info)" },
+      { label: "Awaiting your verification", color: "var(--warning)" },
+      { label: "Closed", color: "var(--success)" },
     ],
   },
   age: {
     label: "How long it has waited",
     legend: [
-      { label: "Under a day", color: "#15803d" },
-      { label: "1–7 days", color: "#b45309" },
-      { label: "Over a week", color: "#d92d20" },
+      { label: "Under a day", color: "var(--success)" },
+      { label: "1–7 days", color: "var(--warning)" },
+      { label: "Over a week", color: "var(--danger)" },
     ],
   },
 };
@@ -262,14 +315,19 @@ export const resolveClock = (now) => {
 };
 
 export const colorFor = (grievance, mode, now = Date.now()) => {
-  if (mode === "status") return GROUP_COLOR[STATUS_GROUP[grievance.status]] || GROUP_COLOR.new;
+  const p = palette();
+  if (mode === "status") {
+    const group = { new: p.accent, active: p.info, verifying: p.warning, closed: p.success, hidden: p.muted };
+    return group[STATUS_GROUP[grievance.status]] || p.accent;
+  }
   if (mode === "age") {
     const hours = (now - new Date(grievance.created_at).getTime()) / 3600000;
-    if (hours < 24) return "#15803d";
-    if (hours < 24 * 7) return "#b45309";
-    return "#d92d20";
+    if (hours < 24) return p.success;
+    if (hours < 24 * 7) return p.warning;
+    return p.danger;
   }
-  return PRIORITY_COLOR[grievance.priority] || "#315efb";
+  const priority = { LOW: p.low, MEDIUM: p.medium, HIGH: p.high, CRITICAL: p.critical };
+  return priority[grievance.priority] || p.accent;
 };
 
 const radiusFor = (grievance, mode) => {
@@ -301,7 +359,7 @@ const MarkerPopup = ({ grievance, basePath, now }) => (
       <div style={{ fontSize: 11.5, color: "var(--text-faint)" }}>Flagged as false/misleading</div>
     )}
     {basePath && (
-      <Link to={`${basePath}/${grievance.grievance_id}`} style={{ color: "var(--accent)", fontSize: 12, fontWeight: 700 }}>
+      <Link to={`${basePath}/${grievance.grievance_id}`} style={{ color: "var(--accent-ink)", fontSize: 12, fontWeight: 700 }}>
         Open case →
       </Link>
     )}
@@ -401,7 +459,7 @@ const GrievanceMap = ({
                 center={position}
                 radius={radiusFor(grievance, colorMode)}
                 pathOptions={{
-                  color: overdue ? "#7f1d1d" : "#ffffff",
+                  color: overdue ? palette().critical : "#ffffff",
                   weight: overdue ? 2.5 : 1.5,
                   fillColor: color,
                   fillOpacity: 0.85,
@@ -440,7 +498,7 @@ const GrievanceMap = ({
                 key={incident.incident_id}
                 center={[lat, lng]}
                 radius={14 + Math.min(incident.report_count || 0, 20)}
-                pathOptions={{ color: "#d92d20", fillColor: "#d92d20", fillOpacity: 0.12, weight: 2, dashArray: "4" }}
+                pathOptions={{ color: palette().danger, fillColor: palette().danger, fillOpacity: 0.12, weight: 2, dashArray: "4" }}
               >
                 <Popup>
                   <div>
@@ -452,7 +510,7 @@ const GrievanceMap = ({
                       Several citizens reported the same problem in this area independently.
                     </div>
                     {incidentsPath && (
-                      <Link to={`${incidentsPath}/${incident.incident_id}`} style={{ color: "var(--accent)", fontSize: 12, fontWeight: 700 }}>
+                      <Link to={`${incidentsPath}/${incident.incident_id}`} style={{ color: "var(--accent-ink)", fontSize: 12, fontWeight: 700 }}>
                         Open incident →
                       </Link>
                     )}

@@ -127,7 +127,7 @@ const HowItWorks = () => {
               fontSize: 12,
               fontWeight: 800,
               letterSpacing: "0.14em",
-              color: "var(--accent)",
+              color: "var(--accent-ink)",
             }}
           >
             FROM REPORT TO RESOLUTION
@@ -142,7 +142,7 @@ const HowItWorks = () => {
             }}
           >
             See how{" "}
-            <span style={{ color: "var(--accent)" }}>
+            <span style={{ color: "var(--accent-ink)" }}>
               CivicAI Nexus
             </span>{" "}
             works.
@@ -255,7 +255,7 @@ const HowItWorks = () => {
         <div className="section-heading">
           <span
             style={{
-              color: "var(--accent)",
+              color: "var(--accent-ink)",
               fontSize: 11,
               fontWeight: 800,
               letterSpacing: "0.13em",
@@ -304,8 +304,8 @@ const HowItWorks = () => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    background: "rgba(124, 58, 237, 0.1)",
-                    color: "var(--accent)",
+                    background: "var(--accent-soft)",
+                    color: "var(--accent-ink)",
                     fontSize: 12,
                     fontWeight: 900,
                   }}
@@ -359,7 +359,7 @@ const HowItWorks = () => {
                         style={{
                           padding: "5px 9px",
                           borderRadius: 999,
-                          background: "rgba(127, 127, 127, 0.08)",
+                          background: "var(--surface-hover)",
                           fontSize: 10.5,
                           fontWeight: 700,
                           color: "var(--text-muted)",
@@ -407,7 +407,7 @@ const HowItWorks = () => {
             <div>
               <span
                 style={{
-                  color: "var(--accent)",
+                  color: "var(--accent-ink)",
                   fontSize: 11,
                   fontWeight: 800,
                   letterSpacing: "0.13em",
@@ -447,13 +447,13 @@ const HowItWorks = () => {
                 style={{
                   padding: 20,
                   borderRadius: 16,
-                  border: "1px solid rgba(127, 127, 127, 0.12)",
+                  border: "1px solid var(--border)",
                 }}
               >
                 <Icon
                   size={19}
                   style={{
-                    color: "var(--accent)",
+                    color: "var(--accent-ink)",
                     marginBottom: 12,
                   }}
                 />
@@ -494,7 +494,7 @@ const HowItWorks = () => {
         <div className="section-heading">
           <span
             style={{
-              color: "var(--accent)",
+              color: "var(--accent-ink)",
               fontSize: 11,
               fontWeight: 800,
               letterSpacing: "0.13em",
@@ -639,7 +639,7 @@ const HowItWorks = () => {
             >
               <ShieldCheck
                 size={15}
-                color="var(--accent)"
+                color="var(--accent-ink)"
               />
               Human review
             </span>
@@ -653,7 +653,7 @@ const HowItWorks = () => {
                 color: "var(--text-muted)",
               }}
             >
-              <Bell size={15} color="var(--accent)" />
+              <Bell size={15} color="var(--accent-ink)" />
               Citizen updates
             </span>
 
@@ -668,7 +668,7 @@ const HowItWorks = () => {
             >
               <CheckCircle2
                 size={15}
-                color="var(--accent)"
+                color="var(--accent-ink)"
               />
               Resolution verification
             </span>

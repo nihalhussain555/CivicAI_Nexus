@@ -386,7 +386,7 @@ const GrievanceDetail = () => {
 
           <div className="card card-accent">
             <div className="card-head">
-              <Sparkles size={15} color="var(--accent)" />
+              <Sparkles size={15} color="var(--accent-ink)" />
               <strong>AI Analysis</strong>
               <span className="ai-tag">AI generated</span>
             </div>

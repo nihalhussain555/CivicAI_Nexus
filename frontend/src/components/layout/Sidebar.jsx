@@ -148,7 +148,7 @@ const Sidebar = ({
               background:
                 "var(--accent-soft)",
               color:
-                "var(--accent)",
+                "var(--accent-soft-text)",
               fontSize: 12,
               fontWeight: 700,
               display: "flex",
@@ -175,7 +175,7 @@ const Sidebar = ({
               background:
                 "var(--accent-soft)",
               color:
-                "var(--accent)",
+                "var(--accent-soft-text)",
               fontSize: 12,
               fontWeight: 700,
               display: "flex",

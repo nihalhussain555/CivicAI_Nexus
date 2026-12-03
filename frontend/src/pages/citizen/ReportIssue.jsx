@@ -400,7 +400,7 @@ const ReportIssue = () => {
       {step === 0 && !analyzing && (
         <div className="card ai-assistant-card" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-            <Sparkles size={17} color="var(--accent)" />
+            <Sparkles size={17} color="var(--accent-ink)" />
             <strong style={{ fontSize: 15.5 }}>CivicAI Assistant</strong>
           </div>
           <p style={{ fontSize: 13.5, color: "var(--text-muted)", marginBottom: 10 }}>Tell me what happened.</p>
@@ -533,7 +533,7 @@ const ReportIssue = () => {
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div className="card" style={{ borderColor: "var(--accent)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-              <Sparkles size={16} color="var(--accent)" />
+              <Sparkles size={16} color="var(--accent-ink)" />
               <strong style={{ fontSize: 14 }}>AI Understanding</strong>
             </div>
             <div className="ai-understanding-list">

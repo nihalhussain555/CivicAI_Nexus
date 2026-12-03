@@ -51,7 +51,7 @@ const Copilot = () => {
   return (
     <div style={{ maxWidth: 720, margin: "0 auto", display: "flex", flexDirection: "column", height: "calc(100vh - 160px)" }}>
       <div className="page-header">
-        <div><h1><Bot size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "var(--accent)" }} />AI Copilot Assistant</h1>
+        <div><h1><Bot size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "var(--accent-ink)" }} />AI Copilot Assistant</h1>
           <p>General guidance on platform behavior — for a specific case's brief, open that grievance directly.</p></div>
       </div>
 

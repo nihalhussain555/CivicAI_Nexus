@@ -22,7 +22,7 @@ const ThemeToggle = () => {
             width: 34, height: 34,
             display: "flex", alignItems: "center", justifyContent: "center",
             background: mode === value ? "var(--accent-soft)" : "transparent",
-            color: mode === value ? "var(--accent)" : "var(--text-muted)",
+            color: mode === value ? "var(--accent-ink)" : "var(--text-muted)",
             border: "none",
           }}
         >

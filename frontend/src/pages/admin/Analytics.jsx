@@ -43,7 +43,7 @@ const Analytics = () => {
           <div style={{ display: "flex", gap: 20, fontSize: 13 }}>
             <span>{d.total} total</span>
             <span>{d.resolved} resolved</span>
-            <span style={{ fontWeight: 700, color: "var(--accent)" }}>{d.resolution_rate}%</span>
+            <span style={{ fontWeight: 700, color: "var(--accent-ink)" }}>{d.resolution_rate}%</span>
           </div>
         </div>
       ))}

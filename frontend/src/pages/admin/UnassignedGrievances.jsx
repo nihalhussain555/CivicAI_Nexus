@@ -308,7 +308,7 @@ const UnassignedGrievances = () => {
       <div className="card card-strip">
         <UserCheck
           size={20}
-          color="var(--accent)"
+          color="var(--accent-ink)"
         />
 
         <div>

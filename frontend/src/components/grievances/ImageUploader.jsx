@@ -188,8 +188,8 @@ const ImageUploader = ({ attachments, onChange, onReview, onSubmit }) => {
               aria-label="Remove image"
               style={{
                 position: "absolute", top: -6, right: -6, width: 20, height: 20,
-                borderRadius: "50%", background: "var(--danger)", color: "white",
-                display: "flex", alignItems: "center", justifyContent: "center", border: "2px solid var(--surface)",
+                borderRadius: "50%", background: "var(--danger-solid)", color: "white",
+                display: "flex", alignItems: "center", justifyContent: "center", border: "2px solid var(--surface-solid)",
               }}
             >
               <X size={11} />

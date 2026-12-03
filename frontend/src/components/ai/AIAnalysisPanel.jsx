@@ -20,7 +20,7 @@ const AIAnalysisPanel = ({ analysis }) => {
     <div className="card" style={{ borderColor: "var(--accent)" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Sparkles size={16} color="var(--accent)" />
+          <Sparkles size={16} color="var(--accent-ink)" />
           <strong style={{ fontSize: 14 }}>AI Analysis</strong>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

@@ -12,7 +12,10 @@ const applyTheme = (mode) => {
 };
 
 export const ThemeProvider = ({ children }) => {
-  const [mode, setModeState] = useState(() => localStorage.getItem("civicai_theme") || "system");
+  // The navy-glass identity is the designed default; "system" would land most
+  // first-time visitors on the light set. A stored choice always wins, so the
+  // toggle keeps working exactly as it did.
+  const [mode, setModeState] = useState(() => localStorage.getItem("civicai_theme") || "dark");
   const [resolvedTheme, setResolvedTheme] = useState("light");
 
   useEffect(() => {

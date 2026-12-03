@@ -152,7 +152,7 @@ const Admins = () => {
                 background: form.type === "district" ? "var(--accent-soft)" : "var(--surface)",
               }}
             >
-              <MapPin size={16} color={form.type === "district" ? "var(--accent)" : "var(--text-faint)"} />
+              <MapPin size={16} color={form.type === "district" ? "var(--accent-ink)" : "var(--text-faint)"} />
               <div style={{ fontWeight: 700, fontSize: 13, marginTop: 6 }}>District Admin</div>
               <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginTop: 2 }}>Manages one district only</div>
             </button>
@@ -165,7 +165,7 @@ const Admins = () => {
                 background: form.type === "super" ? "var(--accent-soft)" : "var(--surface)",
               }}
             >
-              <Globe size={16} color={form.type === "super" ? "var(--accent)" : "var(--text-faint)"} />
+              <Globe size={16} color={form.type === "super" ? "var(--accent-ink)" : "var(--text-faint)"} />
               <div style={{ fontWeight: 700, fontSize: 13, marginTop: 6 }}>Super Admin</div>
               <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginTop: 2 }}>Unrestricted, all districts</div>
             </button>

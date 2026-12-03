@@ -32,7 +32,7 @@ const AIProcessingAnimation = ({ done }) => {
   return (
     <div className="card ai-processing-card">
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 18 }}>
-        <Sparkles size={17} color="var(--accent)" />
+        <Sparkles size={17} color="var(--accent-ink)" />
         <strong style={{ fontSize: 15 }}>CivicAI is analyzing your complaint</strong>
       </div>
 

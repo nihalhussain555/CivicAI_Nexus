@@ -7,7 +7,7 @@ const CopilotPanel = ({ brief, loading, onRefresh }) => {
     <div className="card" style={{ borderColor: "var(--accent)" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Bot size={16} color="var(--accent)" />
+          <Bot size={16} color="var(--accent-ink)" />
           <strong style={{ fontSize: 14 }}>AI Copilot</strong>
         </div>
         <button className="icon-button" onClick={onRefresh} aria-label="Refresh Copilot brief" disabled={loading}>

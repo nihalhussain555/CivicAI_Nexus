@@ -17,7 +17,7 @@ const StatusTimeline = ({ history = [] }) => {
               style={{
                 width: 26, height: 26, borderRadius: "50%",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                background: "var(--accent-soft)", color: "var(--accent)", flexShrink: 0,
+                background: "var(--accent-soft)", color: "var(--accent-soft-text)", flexShrink: 0,
               }}
             >
               <CheckCircle2 size={15} />

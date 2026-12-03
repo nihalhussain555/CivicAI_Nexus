@@ -803,7 +803,7 @@ const Register = () => {
                   style={{
                     background: "none",
                     border: "none",
-                    color: "var(--accent)",
+                    color: "var(--accent-ink)",
                     fontWeight: 600,
                     cursor: "pointer",
                     padding: 0,

@@ -29,7 +29,7 @@ const Rewards = () => {
       <div>
         <div className="page-header">
           <div>
-            <h1><Trophy size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "var(--accent)" }} />Civic Rewards</h1>
+            <h1><Trophy size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "var(--accent-ink)" }} />Civic Rewards</h1>
             <p>Earn points for real civic outcomes — not just how many reports you file.</p>
           </div>
         </div>
@@ -55,7 +55,7 @@ const Rewards = () => {
     <div>
       <div className="page-header">
         <div>
-          <h1><Trophy size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "var(--accent)" }} />Civic Rewards</h1>
+          <h1><Trophy size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "var(--accent-ink)" }} />Civic Rewards</h1>
           <p>Points reflect verified, resolution-worthy contributions — not just submission volume.</p>
         </div>
       </div>

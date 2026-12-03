@@ -80,7 +80,7 @@ const NotificationBell = () => {
           <Link
             to={basePathFor(user?.role)}
             onClick={() => setOpen(false)}
-            style={{ display: "block", textAlign: "center", padding: 10, fontSize: 12.5, color: "var(--accent)", borderTop: "1px solid var(--border)" }}
+            style={{ display: "block", textAlign: "center", padding: 10, fontSize: 12.5, color: "var(--accent-ink)", borderTop: "1px solid var(--border)" }}
           >
             View all
           </Link>

@@ -109,7 +109,7 @@ const Profile = () => {
           size={28}
           style={{
             animation: "spin 0.8s linear infinite",
-            color: "var(--accent)",
+            color: "var(--accent-ink)",
           }}
         />
 
@@ -340,7 +340,7 @@ const Profile = () => {
             <p> Manage your personal information and account details. </p>
           </div>
           {loading && ( 
-            <Loader2 size={20} style={{ color: "var(--accent)", animation: "spin 0.8s linear infinite", }}/>
+            <Loader2 size={20} style={{ color: "var(--accent-ink)", animation: "spin 0.8s linear infinite", }}/>
           )}
         </div>
 

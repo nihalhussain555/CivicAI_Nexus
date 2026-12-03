@@ -46,7 +46,7 @@ const RewardsWidget = () => {
         </div>
       </div>
 
-      <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 700, color: "var(--accent)", flexShrink: 0 }}>
+      <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 700, color: "var(--accent-ink)", flexShrink: 0 }}>
         View rewards <ArrowRight size={14} />
       </span>
     </Link>

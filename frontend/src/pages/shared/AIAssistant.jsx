@@ -522,7 +522,7 @@ const AIAssistant = () => {
                   background: activeSessionId === s._id ? "var(--accent-soft)" : "transparent",
                 }}
               >
-                <MessageSquare size={13} style={{ flexShrink: 0, color: activeSessionId === s._id ? "var(--accent)" : "var(--text-faint)" }} />
+                <MessageSquare size={13} style={{ flexShrink: 0, color: activeSessionId === s._id ? "var(--accent-ink)" : "var(--text-faint)" }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{
                     fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
@@ -561,7 +561,7 @@ const AIAssistant = () => {
 
             <div>
               <h1>
-                <Bot size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "var(--accent)" }} />{content.title}
+                <Bot size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "var(--accent-ink)" }} />{content.title}
               </h1>
               <p>{content.subtitle}</p>
             </div>
@@ -588,7 +588,7 @@ const AIAssistant = () => {
                   <>
                     <ListenButton text={m.text} locale={`${m.code || "en"}-IN`} autoPlay={m.autoSpeak} />
                     {m.grievanceId && (
-                      <Link to={`/citizen/grievances/${m.grievanceId}`} style={{ color: "var(--accent)", fontWeight: 600 }}>
+                      <Link to={`/citizen/grievances/${m.grievanceId}`} style={{ color: "var(--accent-ink)", fontWeight: 600 }}>
                         View {m.grievanceId}
                       </Link>
                     )}

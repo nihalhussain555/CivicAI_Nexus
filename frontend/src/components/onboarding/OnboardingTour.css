@@ -9,7 +9,7 @@
 .civic-tour-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(10, 14, 24, 0.58);
+  background: color-mix(in srgb, var(--navy) 76%, transparent);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
   pointer-events: auto;
@@ -24,9 +24,9 @@
   background: transparent;
 
   box-shadow:
-    0 0 0 4px rgba(99, 82, 246, 0.35),
+    0 0 0 4px rgba(139, 92, 246, 0.35),
     0 0 0 8px rgba(255, 255, 255, 0.95),
-    0 0 30px rgba(99, 82, 246, 0.55);
+    0 0 30px rgba(139, 92, 246, 0.55);
 
   pointer-events: none;
 
@@ -43,16 +43,16 @@
   0%,
   100% {
     box-shadow:
-      0 0 0 4px rgba(99, 82, 246, 0.32),
+      0 0 0 4px rgba(139, 92, 246, 0.32),
       0 0 0 8px rgba(255, 255, 255, 0.95),
-      0 0 25px rgba(99, 82, 246, 0.45);
+      0 0 25px rgba(139, 92, 246, 0.45);
   }
 
   50% {
     box-shadow:
-      0 0 0 5px rgba(99, 82, 246, 0.45),
+      0 0 0 5px rgba(139, 92, 246, 0.45),
       0 0 0 9px rgba(255, 255, 255, 1),
-      0 0 35px rgba(99, 82, 246, 0.65);
+      0 0 35px rgba(139, 92, 246, 0.65);
   }
 }
 
@@ -60,13 +60,13 @@
   position: relative !important;
   z-index: 1000001 !important;
 
-  background: white !important;
+  background: var(--surface-solid) !important;
 
   border-radius: 10px !important;
 
   box-shadow:
-    0 0 0 3px rgba(99, 82, 246, 0.75),
-    0 0 18px rgba(99, 82, 246, 0.45) !important;
+    0 0 0 3px rgba(139, 92, 246, 0.75),
+    0 0 18px rgba(139, 92, 246, 0.45) !important;
 }
 
 .civic-tour-card {
@@ -74,15 +74,18 @@
 
   width: min(420px, calc(100vw - 32px));
 
-  background: #fff;
+  background: var(--glass-raised);
 
   border-radius: 18px;
 
-  border: 1px solid #e7eaf0;
+  border: 1px solid var(--border);
+
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 
   box-shadow:
-    0 30px 80px rgba(15, 23, 42, 0.28),
-    0 8px 30px rgba(15, 23, 42, 0.12);
+    var(--shadow-lg),
+    var(--glass-edge);
 
   overflow: hidden;
 
@@ -113,27 +116,27 @@
   align-items: center;
   justify-content: space-between;
 
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid var(--border);
 
   font-size: 16px;
   font-weight: 700;
 
-  color: #171b24;
+  color: var(--text);
 }
 
 .civic-tour-close {
   width: 36px;
   height: 36px;
 
-  border: 1px solid #e2e5eb;
+  border: 1px solid var(--border);
 
-  background: #fff;
+  background: var(--surface);
 
   border-radius: 9px;
 
   font-size: 23px;
 
-  color: #697386;
+  color: var(--text-muted);
 
   cursor: pointer;
 
@@ -141,8 +144,8 @@
 }
 
 .civic-tour-close:hover {
-  background: #f5f6f8;
-  color: #171b24;
+  background: var(--surface-hover);
+  color: var(--text);
 }
 
 .civic-tour-content {
@@ -163,9 +166,9 @@
 
   border-radius: 50%;
 
-  background: #eeecff;
+  background: var(--accent-soft);
 
-  color: #5d4be8;
+  color: var(--accent-ink);
 }
 
 .civic-tour-content h2 {
@@ -175,7 +178,7 @@
 
   line-height: 1.35;
 
-  color: #171b24;
+  color: var(--text);
 
   letter-spacing: -0.02em;
 }
@@ -185,7 +188,7 @@
 
   max-width: 370px;
 
-  color: #687386;
+  color: var(--text-muted);
 
   font-size: 14px;
 
@@ -210,7 +213,7 @@
 
   border-radius: 999px;
 
-  background: #dce0e7;
+  background: var(--border-strong);
 
   transition: 0.25s;
 }
@@ -218,7 +221,7 @@
 .civic-tour-dot.active {
   width: 20px;
 
-  background: #5d4be8;
+  background: var(--accent);
 }
 
 .civic-tour-footer {
@@ -232,7 +235,7 @@
 
   gap: 10px;
 
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid var(--border);
 }
 
 .civic-tour-secondary {
@@ -244,7 +247,7 @@
 
   border-radius: 8px;
 
-  color: #202532;
+  color: var(--text);
 
   font-size: 13px;
 
@@ -254,13 +257,13 @@
 }
 
 .civic-tour-secondary:hover {
-  background: #f3f4f6;
+  background: var(--surface-hover);
 }
 
 .civic-tour-counter {
   margin-left: auto;
 
-  color: #8991a0;
+  color: var(--text-faint);
 
   font-size: 12px;
 
@@ -276,11 +279,7 @@
 
   border-radius: 10px;
 
-  background: linear-gradient(
-    135deg,
-    #654cf0,
-    #4e38d5
-  );
+  background-image: var(--accent-gradient);
 
   color: white;
 
@@ -291,7 +290,7 @@
   cursor: pointer;
 
   box-shadow:
-    0 6px 18px rgba(92, 72, 230, 0.25);
+    var(--shadow-accent);
 
   transition: 0.2s;
 }
@@ -300,7 +299,7 @@
   transform: translateY(-1px);
 
   box-shadow:
-    0 9px 24px rgba(92, 72, 230, 0.35);
+    var(--shadow-accent);
 }
 
 @media (max-width: 720px) {
