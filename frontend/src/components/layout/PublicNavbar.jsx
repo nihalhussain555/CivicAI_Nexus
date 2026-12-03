@@ -22,7 +22,7 @@ const PublicNavbar = () => {
 
       <div className="nav-links nav-links-desktop">
         {LINKS.map((l) => (
-          <Link key={l.to} to={l.to} style={{ color: location.pathname === l.to ? "var(--text)" : undefined, fontWeight: location.pathname === l.to ? 700 : 500 }}>
+          <Link key={l.to} to={l.to} className={location.pathname === l.to ? "active" : undefined}>
             {l.label}
           </Link>
         ))}

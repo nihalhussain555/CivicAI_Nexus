@@ -1588,14 +1588,21 @@ input, select, textarea { font-family: inherit; }
 
 .landing { min-height: 100vh; }
 
+/* A capsule, not a band: the bar floats inside the page with the city scene
+   running past it on every side, which is the only way a translucent header
+   reads as glass rather than as a header. Sticky keeps its 18px gap while the
+   page scrolls under it. */
 .navbar {
-  height: 72px;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 7%;
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 85%, transparent);
-  backdrop-filter: blur(12px);
-  position: sticky; top: 0; z-index: 50;
+  position: sticky;
+  top: 18px;
+  z-index: 50;
+  width: min(1180px, calc(100% - 40px));
+  height: 64px;
+  margin: 18px auto 0;
+  padding: 0 10px 0 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
 }
 
 .logo { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; }
@@ -1612,9 +1619,37 @@ input, select, textarea { font-family: inherit; }
 .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; }
 .nav-links a { color: var(--text-muted); }
 .nav-links a:hover { color: var(--text); }
+
+/* Centred against the bar, not distributed between the logo and the actions:
+   those two are different widths, so flex would sit the group off-centre by
+   whatever the right-hand cluster is heavier than the wordmark. */
+.navbar > .nav-links {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 2px;
+  font-size: 13.5px;
+}
+
+.navbar > .nav-links a {
+  padding: 8px 15px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.navbar > .nav-links a:hover { background: var(--surface-hover); color: var(--text); }
+
+/* The active page gets the same tint the chips use, so the bar answers "where
+   am I" without a second accent competing with the logo. */
+.navbar > .nav-links a.active {
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+}
+
 .nav-button {
   padding: 10px 18px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background-image: var(--accent-gradient); color: white; font-weight: 600;
 }
 .nav-button:hover { background-image: var(--accent-gradient-hover); }
@@ -1625,15 +1660,15 @@ input, select, textarea { font-family: inherit; }
 
 .navbar-mobile-menu {
   position: absolute;
-  top: 72px;
+  top: calc(100% + 10px);
   left: 0;
   right: 0;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: var(--shadow-lg), var(--glass-edge);
   display: flex;
   flex-direction: column;
-  padding: 10px 7% 20px;
+  padding: 10px 14px 16px;
   gap: 4px;
   z-index: 49;
 }
@@ -1668,13 +1703,25 @@ input, select, textarea { font-family: inherit; }
 .hero-stage::before {
   content: "";
   position: absolute;
-  inset: 0;
+  /* The header is a floating capsule, so the scene has to start above it —
+     otherwise the bar sits on a strip of bare canvas instead of inside the
+     picture. 82px is exactly the bar's own top margin plus its height, which
+     puts the band's top edge at the top of the page. This layer is a
+     backdrop only: nothing in the flow moves, and the chips — which measure
+     from this box's padding edge, unchanged — stay where they were. */
+  inset: -82px 0 0;
   z-index: -2;
   pointer-events: none;
   background-image: var(--canvas-hero-scrim), var(--canvas-hero);
   background-repeat: no-repeat;
   background-position: center bottom, center bottom;
   background-size: cover, cover;
+  /* The band's foot has to hand over to the fixed skyline rather than stop
+     dead on it: a rectangular layer over a photograph draws a hard horizontal
+     line wherever its edge falls, and that line is the only seam left.
+     Masking the last 130px out lets the city rise into the hero instead. */
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 130px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 130px), transparent 100%);
 }
 
 /* Annotation chips: the scene is labelled the way a map is, with a short
@@ -1836,6 +1883,16 @@ input, select, textarea { font-family: inherit; }
 .ai-message { background: var(--surface-hover); border-bottom-left-radius: 4px; }
 
 .section { max-width: 1150px; margin: auto; padding: 30px 40px 90px; }
+
+/* The roles band alternates against the sections around it, but the markup
+   paints that alternation as a flat translucent fill. Over a flat page colour
+   it is nearly invisible; over the backdrop photograph it draws two hard
+   horizontal edges. Fading the same tint in and out keeps the rhythm without
+   the lines. It needs !important because the fill is an inline style. */
+#roles {
+  background: linear-gradient(180deg, transparent, var(--surface-hover) 14%,
+              var(--surface-hover) 86%, transparent) !important;
+}
 .section-heading { text-align: center; max-width: 640px; margin: 0 auto 46px; }
 .section-heading h2 { font-size: clamp(28px, 3.4vw, 38px); letter-spacing: -1px; margin-bottom: 12px; }
 .section-heading p { color: var(--text-muted); font-size: 15.5px; line-height: 1.6; }
@@ -4714,7 +4771,24 @@ input, select, textarea { font-family: inherit; }
 @media (max-width: 860px) {
   .nav-links-desktop { display: none; }
   .navbar-mobile-toggle { display: flex; }
-  .navbar { padding: 0 5%; }
+  /* The capsule survives the breakpoint; it just tightens its margins so the
+     scene still shows past both ends. */
+  .navbar {
+    width: calc(100% - 24px);
+    height: 58px;
+    top: 12px;
+    margin-top: 12px;
+    padding: 0 8px 0 14px;
+  }
+
+  /* Same bleed maths for the tightened bar: 12 + 58. */
+  .hero-stage::before { inset: -70px 0 0; }
+
+  /* The wordmark wraps at this width, and the capsule is 14px shorter than
+     the band it replaced — at the desktop size those two lines filled the bar
+     from edge to edge. Scaling the lockup down gives it its margin back. */
+  .navbar .logo { font-size: 16px; gap: 8px; line-height: 1.2; }
+  .navbar .logo-icon { width: 30px; height: 30px; }
 
   .section { padding: 20px 5% 60px; }
 
@@ -6334,6 +6408,13 @@ textarea:focus-visible,
 /* The landing hero's mock panel is the one card that is meant to float. */
 .hero-card {
   box-shadow: var(--shadow-lg), var(--glass-edge);
+}
+
+/* The floating bar needs real elevation as well as the lip: it is the only
+   piece of chrome that detaches from the edge of the page, and a capsule
+   without a drop reads as a rounded rectangle, not as an object. */
+.navbar {
+  box-shadow: var(--shadow-md), var(--glass-edge);
 }
 
 /* Fields sit a step darker than the panel holding them, which is what makes
