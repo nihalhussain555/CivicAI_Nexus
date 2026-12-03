@@ -15,7 +15,7 @@ function Landing() {
         <div className="hero-pins" aria-hidden="true">
           <span className="hero-pin hero-pin-1"><Mic size={13} /> Voice + photo reports</span>
           <span className="hero-pin hero-pin-flip hero-pin-2"><MapPin size={13} /> Live city map</span>
-          <span className="hero-pin hero-pin-down hero-pin-3"><Languages size={13} /> Tamil · Hindi · English</span>
+          <span className="hero-pin hero-pin-down hero-pin-3"><Languages size={13} /> Tamil · Hindi · English · Malayalam</span>
           <span className="hero-pin hero-pin-flip hero-pin-down hero-pin-4"><BarChart3 size={13} /> SLA countdown</span>
         </div>
 
@@ -64,7 +64,7 @@ function Landing() {
       <section className="section" id="features">
         <div className="section-heading">
           <h2>Every report, understood instantly</h2>
-          <p>Text, voice, or photo — in English, Hindi, or Tamil. The AI pipeline handles the rest.</p>
+          <p>Text, voice, or photo — in English, Hindi, Tamil, or Malayalam. The AI pipeline handles the rest.</p>
         </div>
         <div className="features">
           <div className="feature">
