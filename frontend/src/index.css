@@ -3984,11 +3984,11 @@ input, select, textarea { font-family: inherit; }
   opacity: 0.95;
 }
 
-/* Send sits immediately after the field, and the mic keeps its own slot at the
-   end of the line; both are pulled out of DOM order so the field can wrap
-   cleanly on a narrow screen without the buttons stranding themselves. */
+/* Send sits at the very end of the line, the way the reference bar does, with
+   the mic just before it; both are pulled out of DOM order so the field can
+   wrap cleanly on a narrow screen without the controls stranding themselves. */
 .ai-send-btn {
-  order: 2;
+  order: 3;
   width: 42px;
   height: 42px;
   flex-shrink: 0;
@@ -4005,7 +4005,7 @@ input, select, textarea { font-family: inherit; }
 }
 
 .ai-composer-voice {
-  order: 3;
+  order: 2;
   flex: 0 1 auto;
   min-width: 0;
 }
@@ -4038,17 +4038,11 @@ input, select, textarea { font-family: inherit; }
 }
 
 @media (max-width: 520px) {
-  /* Below this the field, the mic and send cannot share a line; the field takes
-     the first line on its own and the controls drop under it. */
-  .ai-composer {
-    border-radius: var(--radius-lg);
-    padding: 10px 10px 10px 14px;
-  }
-
-  .ai-composer .input { flex: 1 1 100%; }
-  .ai-composer-mark { order: 0; }
-  .ai-composer-voice { order: 2; flex: 1 1 auto; }
-  .ai-send-btn { order: 3; }
+  /* A phone is mostly taken up by the labelled mic pill and the send disc, so
+     the mark steps out and the field keeps whatever width is left. The capsule
+     stays a capsule; only the review states widen it into a box again. */
+  .ai-composer-mark { display: none; }
+  .ai-composer .input { flex: 1 1 0; }
 }
 
 .ai-send-btn:hover:not(:disabled) { background-image: var(--accent-gradient-hover); }
