@@ -3942,11 +3942,12 @@ input, select, textarea { font-family: inherit; }
    borderless inside it. */
 .ai-composer {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 12px 12px 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 6px 6px 6px 14px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 999px;
   background: var(--surface);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -3962,6 +3963,9 @@ input, select, textarea { font-family: inherit; }
   background: transparent;
   font-size: 15px;
   box-shadow: none;
+  flex: 1 1 130px;
+  min-width: 0;
+  order: 1;
 }
 
 .ai-composer .input:focus {
@@ -3972,20 +3976,19 @@ input, select, textarea { font-family: inherit; }
 
 .ai-composer .input::placeholder { color: var(--text-faint); }
 
-.ai-composer-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+/* The mark leads the capsule so the citizen can see who they are addressing,
+   the way the reference bar does. It is decoration, not a control, so it stays
+   out of the tab order and keeps the badge's own plate. */
+.ai-composer-mark {
+  order: 0;
+  opacity: 0.95;
 }
 
-/* The voice column takes whatever the send button leaves: its review card is
-   wide on purpose, and must not be squeezed into the mic pill's width. */
-.ai-composer-voice {
-  flex: 1;
-  min-width: 0;
-}
-
+/* Send sits immediately after the field, and the mic keeps its own slot at the
+   end of the line; both are pulled out of DOM order so the field can wrap
+   cleanly on a narrow screen without the buttons stranding themselves. */
 .ai-send-btn {
+  order: 2;
   width: 42px;
   height: 42px;
   flex-shrink: 0;
@@ -3999,6 +4002,53 @@ input, select, textarea { font-family: inherit; }
   cursor: pointer;
   box-shadow: var(--shadow-sm);
   transition: background-image 0.15s ease, opacity 0.15s ease;
+}
+
+.ai-composer-voice {
+  order: 3;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Its own minimum is 44px for touch targets; inside the capsule it matches the
+   send disc so the two controls read as one row. */
+.ai-composer .voice-mic-btn { min-height: 42px; }
+
+/* The analyser canvas is 260px wide even while hidden — visibility keeps its
+   box — so it would tear a gap through the middle of the capsule until the
+   citizen actually starts recording. */
+.ai-composer .voice-wave { display: none; }
+.ai-composer .voice-row:has(.voice-mic-btn.live) .voice-wave { display: block; }
+
+/* Recording stays on the line (button, wave and timer fit). The review card and
+   any voice error are not: they need the full width, so they take a second line
+   and the capsule opens back out into a box to hold them. */
+.ai-composer:has(.voice-preview),
+.ai-composer:has(.voice-note),
+.ai-composer:has(.perm-denied) {
+  border-radius: var(--radius-lg);
+  padding: 8px 10px 12px 14px;
+}
+
+.ai-composer:has(.voice-preview) .ai-composer-voice,
+.ai-composer:has(.voice-note) .ai-composer-voice,
+.ai-composer:has(.perm-denied) .ai-composer-voice {
+  order: 4;
+  flex: 1 1 100%;
+}
+
+@media (max-width: 520px) {
+  /* Below this the field, the mic and send cannot share a line; the field takes
+     the first line on its own and the controls drop under it. */
+  .ai-composer {
+    border-radius: var(--radius-lg);
+    padding: 10px 10px 10px 14px;
+  }
+
+  .ai-composer .input { flex: 1 1 100%; }
+  .ai-composer-mark { order: 0; }
+  .ai-composer-voice { order: 2; flex: 1 1 auto; }
+  .ai-send-btn { order: 3; }
 }
 
 .ai-send-btn:hover:not(:disabled) { background-image: var(--accent-gradient-hover); }

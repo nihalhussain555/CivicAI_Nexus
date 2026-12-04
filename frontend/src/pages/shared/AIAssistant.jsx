@@ -686,21 +686,20 @@ const AIAssistant = () => {
           </div>
         )}
 
-        {/* One box for the whole composer: the question, the microphone that
-            can replace it, and the send control. The voice review card lands in
-            the same footprint, so a citizen who spoke never loses the box they
-            are typing into. */}
+        {/* One capsule for the whole composer: who you are talking to, the
+            question, the microphone that can replace it, and send — all on one
+            line. The voice review card is the one state that cannot live on
+            that line, so CSS gives it the full width of the box instead. */}
         <form className="ai-composer" onSubmit={(e) => { e.preventDefault(); send(); }}>
+          <AssistantMark size={22} className="ai-composer-mark" />
           <input className="input" value={input} onChange={(e) => setInput(e.target.value)}
-                 placeholder="Ask CivicAI — or tap the microphone and speak" />
-          <div className="ai-composer-bar">
-            <div className="ai-composer-voice">
-              <VoiceCapture onAccept={(voice) => send(null, voice)} disabled={loading} />
-            </div>
-            <button type="submit" className="ai-send-btn" disabled={loading} aria-label="Send message">
-              <Send size={16} />
-            </button>
+                 placeholder="Ask CivicAI" />
+          <div className="ai-composer-voice">
+            <VoiceCapture onAccept={(voice) => send(null, voice)} disabled={loading} />
           </div>
+          <button type="submit" className="ai-send-btn" disabled={loading} aria-label="Send message">
+            <Send size={16} />
+          </button>
         </form>
 
         <p className="ai-composer-note">
