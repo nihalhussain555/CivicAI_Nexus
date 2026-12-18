@@ -76,7 +76,7 @@ function Landing() {
           <div className="feature">
             <div className="feature-icon"><Languages size={20} /></div>
             <h3>Multilingual by default</h3>
-            <p>Report in Tamil, Hindi, or English. The AI detects and translates automatically.</p>
+            <p>Report in Tamil, Hindi, English or Malayalam. The AI detects and translates automatically.</p>
           </div>
           <div className="feature">
             <div className="feature-icon"><Users2 size={20} /></div>
