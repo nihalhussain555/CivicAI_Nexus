@@ -61,7 +61,7 @@ function Landing() {
           </div>
         </div>
       </section>
-
+      
       <section className="section" id="features">
         <div className="section-heading">
           <h2>Every report, understood instantly</h2>
