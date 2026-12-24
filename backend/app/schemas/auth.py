@@ -14,7 +14,7 @@ class RegisterRequest(BaseModel):
 
     password: str = Field(
         ...,
-        min_length=6,
+        min_length=8,
         max_length=128
     )
 
@@ -59,7 +59,7 @@ class ResetPasswordRequest(BaseModel):
 
     new_password: str = Field(
         ...,
-        min_length=6,
+        min_length=8,
         max_length=128
     )
 
@@ -104,6 +104,6 @@ class ChangePasswordRequest(BaseModel):
 
     new_password: str = Field(
         ...,
-        min_length=6,
+        min_length=8,
         max_length=128
     )
