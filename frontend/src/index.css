@@ -6745,3 +6745,50 @@ textarea:focus-visible,
 /* Recharts copies each series colour into its legend label, so the text
    inherits the fill rather than the theme's ink. Markers keep the colour. */
 .recharts-legend-item-text { color: var(--text-muted) !important; }
+
+.landing-video-section {
+  padding: 64px 20px 36px;
+}
+
+.landing-video-container {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.landing-video-container .section-heading {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.landing-video-frame {
+  padding: 8px;
+  border: 1px solid var(--border, #d5e2de);
+  border-radius: 24px;
+  background: var(--surface, #fff);
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.landing-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: 17px;
+  background: #101b1a;
+}
+
+@media (max-width: 600px) {
+  .landing-video-section {
+    padding: 36px 14px 20px;
+  }
+
+  .landing-video-frame {
+    padding: 4px;
+    border-radius: 16px;
+  }
+
+  .landing-video {
+    border-radius: 12px;
+  }
+}
