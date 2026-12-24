@@ -61,7 +61,27 @@ function Landing() {
           </div>
         </div>
       </section>
-      
+      <section className="landing-video-section" id="demo">
+        <div className="landing-video-container">
+          <div className="section-heading">
+            <h2>See CivicAI Nexus in action</h2>
+            <p>From citizen reporting to AI-powered resolution.</p>
+          </div>
+
+          <div className="landing-video-frame">
+            <video
+              className="landing-video"
+              controls
+              playsInline
+              preload="metadata"
+            >
+              <source
+                src="/videos/Civic_Nexus.mp4" type="video/mp4" />
+              Your browser does not support video playback.
+            </video>
+          </div>
+        </div>
+      </section>
       <section className="section" id="features">
         <div className="section-heading">
           <h2>Every report, understood instantly</h2>
