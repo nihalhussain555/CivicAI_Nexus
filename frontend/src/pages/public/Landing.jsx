@@ -76,7 +76,9 @@ function Landing() {
               preload="metadata"
             >
               <source
-                src="/public/videos/Civic_Nexsus.mp4" type="video/mp4" />
+                src={`${import.meta.env.BASE_URL}videos/Civic_Nexsus.mp4`}
+                type="video/mp4"
+              />
               Your browser does not support video playback.
             </video>
           </div>
