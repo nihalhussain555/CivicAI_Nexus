@@ -1652,6 +1652,7 @@ input, select, textarea { font-family: inherit; }
   border-radius: var(--radius-pill);
   background-image: var(--accent-gradient); color: white; font-weight: 600;
 }
+.nav-links a.nav-button { color: white; }
 .nav-button:hover { background-image: var(--accent-gradient-hover); }
 
 /* Mobile nav — hidden by default, CSS below reveals it under the
